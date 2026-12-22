@@ -269,15 +269,9 @@
         return canvasMode;
     }
 
-    // Boot theme cleanly before API hydrates
-    let initialTheme = 'blue';
-    try {
-        const urlTheme = new URLSearchParams(window.location.search).get('theme')?.toLowerCase();
-        const stored = localStorage.getItem('khaled_portfolio_theme');
-        if (urlTheme && themeLabels[urlTheme]) initialTheme = urlTheme;
-        else if (stored && themeLabels[stored]) initialTheme = stored;
-    } catch { /* ignore */ }
-    applyTheme(initialTheme, false, false);
+    // Boot theme cleanly from <head> pre-resolved attribute before API hydrates
+    const preResolvedTheme = document.documentElement.getAttribute('data-theme');
+    applyTheme(themeLabels[preResolvedTheme] ? preResolvedTheme : 'blue', false, false);
 
     if (canvas && ctx && !prefersReducedMotion) {
         initCanvas();
@@ -1875,15 +1869,36 @@
         }
     }
 
-    // Hydrate dynamically from Vercel /api/portfolio when served over HTTP(S)
+    // 1. Immediately hydrate synchronously from local cached snapshot (0ms reload, zero flash!)
+    let lastAppliedSnapshotStr = '';
+    if (window.__CMS_BOOT_SNAPSHOT__) {
+        try {
+            lastAppliedSnapshotStr = JSON.stringify(window.__CMS_BOOT_SNAPSHOT__);
+            applyCmsData(window.__CMS_BOOT_SNAPSHOT__);
+        } catch { /* ignore corrupt cache */ }
+    }
+
+    // 2. Refresh live from /api/portfolio, update snapshot cache, and release first-visit cloak
     if (window.location.protocol !== 'file:') {
         fetch('/api/portfolio', { cache: 'no-store' })
             .then(r => (r.ok ? r.json() : null))
             .then(json => {
                 if (json?.ok && json.data) {
-                    applyCmsData(json.data);
+                    const freshStr = JSON.stringify(json.data);
+                    if (freshStr !== lastAppliedSnapshotStr) {
+                        lastAppliedSnapshotStr = freshStr;
+                        applyCmsData(json.data);
+                    }
+                    try {
+                        localStorage.setItem('khaled_cms_snapshot_v1', freshStr);
+                    } catch { /* ignore quota errors */ }
                 }
             })
-            .catch(() => { /* silently keep static fallback */ });
+            .catch(() => { /* silently keep cached/static fallback */ })
+            .finally(() => {
+                document.documentElement.classList.remove('cms-booting');
+            });
+    } else {
+        document.documentElement.classList.remove('cms-booting');
     }
 })();

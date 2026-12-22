@@ -239,6 +239,13 @@
     /* ======================================================================
        Load & Save Full Portfolio + Messages
        ====================================================================== */
+    function syncLocalBootSnapshot(data) {
+        if (!data) return;
+        try {
+            localStorage.setItem('khaled_cms_snapshot_v1', JSON.stringify(data));
+        } catch { /* ignore */ }
+    }
+
     async function loadAllAdminData() {
         const [portRes, msgRes] = await Promise.all([
             apiFetch('/api/portfolio'),
@@ -246,6 +253,7 @@
         ]);
 
         portfolioData = portRes.data;
+        syncLocalBootSnapshot(portfolioData);
         messagesData = msgRes.messages || [];
         updateStoragePill(portRes.storage);
         applyAdminTheme(portfolioData.meta?.defaultTheme || 'blue');
@@ -265,6 +273,7 @@
                 body: JSON.stringify({ data: portfolioData })
             });
             portfolioData = res.data;
+            syncLocalBootSnapshot(portfolioData);
             markDirty(false);
             renderOverview();
             showToast(res.message || 'All changes published live!');
@@ -591,6 +600,7 @@
 
             const res = await apiFetch('/api/upload', { method: 'POST', body: fd });
             portfolioData = res.data;
+            syncLocalBootSnapshot(portfolioData);
             renderMediaPreviews();
             statusEl.style.color = 'var(--emerald)';
             statusEl.textContent = `[OK] Uploaded & published via ${res.storage}!`;
@@ -1453,6 +1463,7 @@
                 body: JSON.stringify({ action: 'reset' })
             });
             portfolioData = res.data;
+            syncLocalBootSnapshot(portfolioData);
             applyAdminTheme(portfolioData.meta?.defaultTheme || 'blue');
             renderEverything();
             markDirty(false);

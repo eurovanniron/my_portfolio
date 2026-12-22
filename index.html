@@ -8,9 +8,46 @@
     <meta property="og:title" content="Khaled Bin A. Rob — Portfolio">
     <meta property="og:description" content="NOC Operations, Software Quality Assurance, Full-Stack MERN Development &amp; Cybersecurity.">
     <meta property="og:type" content="website">
-    <link rel="icon" type="image/png" href="/favicon.png">
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="/favicon.png?v=3">
+    <link rel="shortcut icon" href="/favicon.ico?v=3">
+    <link rel="icon" href="/favicon.ico?v=3" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <script>
+        (function () {
+            try {
+                var valid = { red: 1, green: 1, blue: 1 };
+                var raw = localStorage.getItem('khaled_cms_snapshot_v1');
+                var snap = raw ? JSON.parse(raw) : null;
+                var urlTheme = (new URLSearchParams(location.search).get('theme') || '').toLowerCase();
+                var viewerTheme = localStorage.getItem('khaled_portfolio_theme');
+                var theme = 'blue';
+                if (snap && snap.meta) {
+                    var allow = Boolean(snap.meta.allowViewerThemeSwitch);
+                    var adminTheme = valid[snap.meta.defaultTheme] ? snap.meta.defaultTheme : 'blue';
+                    if (!allow) {
+                        theme = adminTheme;
+                    } else if (valid[urlTheme]) {
+                        theme = urlTheme;
+                    } else if (valid[viewerTheme]) {
+                        theme = viewerTheme;
+                    } else {
+                        theme = adminTheme;
+                    }
+                    window.__CMS_BOOT_SNAPSHOT__ = snap;
+                } else {
+                    if (valid[urlTheme]) theme = urlTheme;
+                    else if (valid[viewerTheme]) theme = viewerTheme;
+                    if (location.protocol !== 'file:') {
+                        document.documentElement.classList.add('cms-booting');
+                        setTimeout(function () {
+                            document.documentElement.classList.remove('cms-booting');
+                        }, 1200);
+                    }
+                }
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {}
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -47,6 +84,18 @@
             <a href="#home" class="logo" aria-label="Khaled Bin A. Rob Home">
                 <span class="logo-bracket">&lt;</span><span class="logo-text">KHALED</span><span class="logo-accent">.ROB</span><span class="logo-bracket">/&gt;</span>
             </a>
+            <script>
+                (function () {
+                    var s = window.__CMS_BOOT_SNAPSHOT__;
+                    if (!s || !s.meta) return;
+                    var nav = document.getElementById('navbar');
+                    if (!nav) return;
+                    var t = nav.querySelector('.logo-text');
+                    var a = nav.querySelector('.logo-accent');
+                    if (t && s.meta.logoPrimary) t.textContent = s.meta.logoPrimary;
+                    if (a && s.meta.logoAccent !== undefined) a.textContent = s.meta.logoAccent;
+                })();
+            </script>
 
             <nav aria-label="Primary navigation">
                 <ul class="nav-links" id="nav-links">
