@@ -1944,6 +1944,23 @@
             .finally(() => {
                 document.documentElement.classList.remove('cms-booting');
             });
+
+        // 3. Log lightweight visitor IP telemetry (once per 60s per tab session)
+        try {
+            const lastPing = Number(sessionStorage.getItem('khaled_visit_ping_ts') || 0);
+            if (Date.now() - lastPing > 60000) {
+                sessionStorage.setItem('khaled_visit_ping_ts', String(Date.now()));
+                fetch('/api/visitors', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    keepalive: true,
+                    body: JSON.stringify({
+                        path: window.location.pathname || '/',
+                        referrer: document.referrer || ''
+                    })
+                }).catch(() => {});
+            }
+        } catch { /* ignore */ }
     } else {
         document.documentElement.classList.remove('cms-booting');
     }

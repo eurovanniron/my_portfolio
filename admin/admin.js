@@ -7,6 +7,9 @@
 
     let portfolioData = null;
     let messagesData = [];
+    let visitorsData = { totalVisits: 0, uniqueIpCount: 0, todayVisits: 0, ips: [], recentHits: [] };
+    let visitorView = 'ips';
+    let visitorSearchQuery = '';
     let msgFilter = 'all';
     let isDirty = false;
     let currentUser = null;
@@ -29,6 +32,7 @@
     const TAB_TITLES = {
         overview: 'Overview',
         messages: 'Visitor Messages Inbox',
+        visitors: 'Visitor IPs & Telemetry',
         site: 'Site, Theme & Sections',
         hero: 'Hero, Terminal & Stats',
         media: 'Profile Photo & CV Upload',
@@ -249,14 +253,22 @@
     }
 
     async function loadAllAdminData() {
-        const [portRes, msgRes] = await Promise.all([
+        const [portRes, msgRes, visRes] = await Promise.all([
             apiFetch('/api/portfolio'),
-            apiFetch('/api/messages').catch(() => ({ messages: [], unreadCount: 0 }))
+            apiFetch('/api/messages').catch(() => ({ messages: [], unreadCount: 0 })),
+            apiFetch('/api/visitors').catch(() => ({ totalVisits: 0, uniqueIpCount: 0, todayVisits: 0, ips: [], recentHits: [] }))
         ]);
 
         portfolioData = portRes.data;
         syncLocalBootSnapshot(portfolioData);
         messagesData = msgRes.messages || [];
+        visitorsData = {
+            totalVisits: visRes.totalVisits || 0,
+            uniqueIpCount: visRes.uniqueIpCount || (visRes.ips || []).length,
+            todayVisits: visRes.todayVisits || 0,
+            ips: visRes.ips || [],
+            recentHits: visRes.recentHits || []
+        };
         updateStoragePill(portRes.storage);
         applyAdminTheme(portfolioData.meta?.defaultTheme || 'blue');
         renderEverything();
@@ -488,6 +500,7 @@
         renderProjects();
         renderSocials();
         renderMessages();
+        renderVisitors();
     }
 
     function renderOverview() {
@@ -496,14 +509,14 @@
 
         $('overview-kpis').innerHTML = `
             <div class="kpi-card glass">
-                <div class="kpi-top"><span>PROJECTS</span><i class="fas fa-folder-open"></i></div>
-                <div class="kpi-num">${(portfolioData.projects?.items || []).length}</div>
-                <div class="kpi-sub">Published in repository</div>
+                <div class="kpi-top"><span>VISITOR IPS</span><i class="fas fa-network-wired"></i></div>
+                <div class="kpi-num">${visitorsData.uniqueIpCount || 0}</div>
+                <div class="kpi-sub">${visitorsData.totalVisits || 0} total visits (${visitorsData.todayVisits || 0} today)</div>
             </div>
             <div class="kpi-card glass">
-                <div class="kpi-top"><span>TECH SKILLS</span><i class="fas fa-microchip"></i></div>
-                <div class="kpi-num">${(portfolioData.skills?.coreStack || []).length}</div>
-                <div class="kpi-sub">${(portfolioData.skills?.languages || []).length} languages &bull; ${(portfolioData.skills?.certifications || []).length} certs/awards</div>
+                <div class="kpi-top"><span>PROJECTS</span><i class="fas fa-folder-open"></i></div>
+                <div class="kpi-num">${(portfolioData.projects?.items || []).length}</div>
+                <div class="kpi-sub">${(portfolioData.skills?.coreStack || []).length} skills &bull; ${(portfolioData.skills?.languages || []).length} langs</div>
             </div>
             <div class="kpi-card glass">
                 <div class="kpi-top"><span>UNREAD INBOX</span><i class="fas fa-envelope"></i></div>
@@ -513,7 +526,7 @@
             <div class="kpi-card glass">
                 <div class="kpi-top"><span>ACTIVE THEME</span><i class="fas fa-palette"></i></div>
                 <div class="kpi-num" style="font-size:1.3rem;padding-top:6px;">${esc(themeName)}</div>
-                <div class="kpi-sub">Default color palette</div>
+                <div class="kpi-sub">${portfolioData.meta?.allowViewerThemeSwitch ? 'Viewers can switch' : 'Locked by Admin'}</div>
             </div>
         `;
 
@@ -1468,6 +1481,214 @@
             renderMessages();
             renderOverview();
             showToast('All messages marked as read.');
+        } catch (err) {
+            showToast(err.message, true);
+        }
+    });
+
+    /* ---------- Visitor IPs & Telemetry ---------- */
+    async function copyIpText(ip) {
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(ip);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = ip;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            }
+            showToast(`Copied IP: ${ip}`);
+        } catch {
+            showToast(`IP: ${ip}`);
+        }
+    }
+
+    function renderVisitors() {
+        const badge = $('sidebar-visitors-badge');
+        const uniqueCount = visitorsData.uniqueIpCount || (visitorsData.ips || []).length;
+        if (badge) {
+            badge.textContent = String(uniqueCount);
+            badge.classList.toggle('hidden', uniqueCount === 0);
+        }
+
+        const kpiBox = $('visitors-kpis');
+        if (kpiBox) {
+            kpiBox.innerHTML = `
+                <div class="kpi-card glass">
+                    <div class="kpi-top"><span>UNIQUE IPS</span><i class="fas fa-network-wired"></i></div>
+                    <div class="kpi-num">${uniqueCount}</div>
+                    <div class="kpi-sub">Distinct addresses</div>
+                </div>
+                <div class="kpi-card glass">
+                    <div class="kpi-top"><span>TOTAL VISITS</span><i class="fas fa-eye"></i></div>
+                    <div class="kpi-num">${visitorsData.totalVisits || 0}</div>
+                    <div class="kpi-sub">All recorded hits</div>
+                </div>
+                <div class="kpi-card glass">
+                    <div class="kpi-top"><span>TODAY</span><i class="fas fa-clock"></i></div>
+                    <div class="kpi-num">${visitorsData.todayVisits || 0}</div>
+                    <div class="kpi-sub">Visits today (UTC)</div>
+                </div>
+            `;
+        }
+
+        const listBox = $('visitors-list');
+        if (!listBox) return;
+        const q = visitorSearchQuery.trim().toLowerCase();
+
+        if (visitorView === 'ips') {
+            const rows = (visitorsData.ips || []).filter((r) => {
+                if (!q) return true;
+                return [r.ip, r.location, r.country, r.city, r.os, r.browser, r.deviceType, r.referrer]
+                    .some(v => String(v || '').toLowerCase().includes(q));
+            });
+
+            if (rows.length === 0) {
+                listBox.innerHTML = `<div class="empty-state">${q ? 'No visitor IPs match your search.' : 'No visits logged yet. When visitors open your portfolio, their IP, location &amp; device appear here automatically.'}</div>`;
+                return;
+            }
+
+            listBox.innerHTML = rows.map((r) => `
+                <article class="visitor-card">
+                    <div class="visitor-top">
+                        <div class="visitor-ip-group">
+                            <span class="visitor-ip">${esc(r.ip)}</span>
+                            <span class="visitor-hits-pill">${esc(r.visits || 1)} ${(r.visits || 1) === 1 ? 'visit' : 'visits'}</span>
+                        </div>
+                        <div class="repeater-actions">
+                            <button type="button" class="icon-btn" data-copy-ip="${esc(r.ip)}" title="Copy IP"><i class="far fa-copy"></i></button>
+                            <button type="button" class="btn btn-danger btn-sm" data-del-ip="${esc(r.ip)}" title="Remove IP"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="visitor-meta-pills">
+                        <span class="v-pill"><i class="fas fa-location-dot"></i> ${esc(r.location || 'Unknown')}</span>
+                        <span class="v-pill"><i class="fas ${r.deviceType === 'Mobile' ? 'fa-mobile-screen' : 'fa-desktop'}"></i> ${esc(r.os || 'OS')} &bull; ${esc(r.browser || 'Browser')}</span>
+                        <span class="v-pill"><i class="fas fa-arrow-up-right-from-square"></i> ${esc(r.referrer || 'Direct')}</span>
+                    </div>
+                    <div class="visitor-times">
+                        <span>Last seen: ${new Date(r.lastSeen).toLocaleString()}</span>
+                        <span>First seen: ${new Date(r.firstSeen || r.lastSeen).toLocaleString()}</span>
+                    </div>
+                </article>
+            `).join('');
+
+            listBox.querySelectorAll('[data-copy-ip]').forEach((btn) => {
+                btn.addEventListener('click', () => copyIpText(btn.dataset.copyIp));
+            });
+            listBox.querySelectorAll('[data-del-ip]').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const targetIp = btn.dataset.delIp;
+                    if (!confirm(`Remove IP ${targetIp} from visitor logs?`)) return;
+                    try {
+                        const res = await apiFetch(`/api/visitors?ip=${encodeURIComponent(targetIp)}`, { method: 'DELETE' });
+                        visitorsData.ips = res.ips || [];
+                        visitorsData.recentHits = res.recentHits || [];
+                        visitorsData.uniqueIpCount = res.uniqueIpCount || 0;
+                        renderVisitors();
+                        renderOverview();
+                        showToast(`Removed ${targetIp}`);
+                    } catch (err) {
+                        showToast(err.message, true);
+                    }
+                });
+            });
+        } else {
+            const hits = (visitorsData.recentHits || []).filter((h) => {
+                if (!q) return true;
+                return [h.ip, h.location, h.os, h.browser, h.deviceType, h.referrer, h.path]
+                    .some(v => String(v || '').toLowerCase().includes(q));
+            });
+
+            if (hits.length === 0) {
+                listBox.innerHTML = `<div class="empty-state">${q ? 'No timeline entries match your search.' : 'No visit timeline recorded yet.'}</div>`;
+                return;
+            }
+
+            listBox.innerHTML = hits.map((h) => `
+                <article class="visitor-card">
+                    <div class="visitor-top">
+                        <div class="visitor-ip-group">
+                            <span class="visitor-ip">${esc(h.ip)}</span>
+                            <span class="v-pill"><i class="fas fa-location-dot"></i> ${esc(h.location || 'Unknown')}</span>
+                        </div>
+                        <span class="msg-date">${new Date(h.time).toLocaleString()}</span>
+                    </div>
+                    <div class="visitor-meta-pills">
+                        <span class="v-pill"><i class="fas ${h.deviceType === 'Mobile' ? 'fa-mobile-screen' : 'fa-desktop'}"></i> ${esc(h.os || 'OS')} &bull; ${esc(h.browser || 'Browser')}</span>
+                        <span class="v-pill"><i class="fas fa-arrow-up-right-from-square"></i> ${esc(h.referrer || 'Direct')}</span>
+                        <span class="v-pill"><i class="fas fa-link"></i> ${esc(h.path || '/')}</span>
+                    </div>
+                </article>
+            `).join('');
+        }
+    }
+
+    document.querySelectorAll('[data-vis-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            visitorView = btn.dataset.visView;
+            document.querySelectorAll('[data-vis-view]').forEach(b => b.classList.toggle('active', b === btn));
+            renderVisitors();
+        });
+    });
+
+    $('visitor-search-input')?.addEventListener('input', (e) => {
+        visitorSearchQuery = e.target.value || '';
+        renderVisitors();
+    });
+
+    $('refresh-visitors-btn')?.addEventListener('click', async () => {
+        try {
+            const res = await apiFetch('/api/visitors');
+            visitorsData = {
+                totalVisits: res.totalVisits || 0,
+                uniqueIpCount: res.uniqueIpCount || (res.ips || []).length,
+                todayVisits: res.todayVisits || 0,
+                ips: res.ips || [],
+                recentHits: res.recentHits || []
+            };
+            renderVisitors();
+            renderOverview();
+            showToast('Visitor IP logs refreshed.');
+        } catch (err) {
+            showToast(err.message, true);
+        }
+    });
+
+    $('export-visitors-csv-btn')?.addEventListener('click', () => {
+        const rows = visitorsData.ips || [];
+        if (!rows.length) {
+            showToast('No visitor IPs to export yet.', true);
+            return;
+        }
+        const csvSafe = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [
+            ['IP Address', 'Visits', 'Location', 'OS', 'Browser', 'Device', 'Referrer', 'First Seen', 'Last Seen'].join(','),
+            ...rows.map(r => [r.ip, r.visits, r.location, r.os, r.browser, r.deviceType, r.referrer, r.firstSeen, r.lastSeen].map(csvSafe).join(','))
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `visitor-ips-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Visitor IPs CSV exported!');
+    });
+
+    $('clear-visitors-btn')?.addEventListener('click', async () => {
+        if (!confirm('Clear ALL recorded visitor IP logs?')) return;
+        try {
+            const res = await apiFetch('/api/visitors?all=1', { method: 'DELETE' });
+            visitorsData = { totalVisits: 0, uniqueIpCount: 0, todayVisits: 0, ips: res.ips || [], recentHits: res.recentHits || [] };
+            renderVisitors();
+            renderOverview();
+            showToast('Visitor logs cleared.');
         } catch (err) {
             showToast(err.message, true);
         }

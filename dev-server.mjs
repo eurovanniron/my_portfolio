@@ -104,6 +104,7 @@ const MIME_TYPES = {
 const API_ROUTES = {
     '/api/portfolio': path.join(__dirname, 'api/portfolio.js'),
     '/api/messages': path.join(__dirname, 'api/messages.js'),
+    '/api/visitors': path.join(__dirname, 'api/visitors.js'),
     '/api/upload': path.join(__dirname, 'api/upload.js'),
     '/api/media': path.join(__dirname, 'api/media.js'),
     '/api/auth/login': path.join(__dirname, 'api/auth/login.js'),
