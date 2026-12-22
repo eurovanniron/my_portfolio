@@ -11,6 +11,7 @@
     let CV_URL = 'My%20CV.pdf';
     let CV_DOWNLOAD_NAME = 'Khaled_Bin_A_Rob_CV.pdf';
     let liveCmsData = null;
+    let viewerThemeSwitchEnabled = false;
 
     /* ======================================================================
        1. Utilities & Toast Feedback
@@ -85,7 +86,13 @@
     };
 
     const themeButtons = document.querySelectorAll('.theme-dot[data-set-theme]');
+    const viewerThemeSwitcher = document.getElementById('viewer-theme-switcher');
     let themeRgb = { primary: '59, 130, 246', secondary: '56, 189, 248', base: '5, 9, 20' };
+
+    function setViewerThemeSwitchVisibility(enabled) {
+        viewerThemeSwitchEnabled = Boolean(enabled);
+        viewerThemeSwitcher?.classList.toggle('cms-hidden', !viewerThemeSwitchEnabled);
+    }
 
     function readThemeRgb() {
         const styles = getComputedStyle(document.documentElement);
@@ -96,12 +103,14 @@
         };
     }
 
-    function applyTheme(themeName, notify = false) {
+    function applyTheme(themeName, notify = false, persist = true) {
         if (!themeLabels[themeName]) return;
         document.documentElement.setAttribute('data-theme', themeName);
-        try {
-            localStorage.setItem('khaled_portfolio_theme', themeName);
-        } catch { /* ignore storage errors */ }
+        if (persist) {
+            try {
+                localStorage.setItem('khaled_portfolio_theme', themeName);
+            } catch { /* ignore storage errors */ }
+        }
 
         themeButtons.forEach((btn) => {
             const isActive = btn.dataset.setTheme === themeName;
@@ -119,7 +128,8 @@
 
     themeButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
-            applyTheme(btn.dataset.setTheme, true);
+            if (!viewerThemeSwitchEnabled) return;
+            applyTheme(btn.dataset.setTheme, true, true);
         });
     });
 
@@ -259,15 +269,15 @@
         return canvasMode;
     }
 
-    // Initialize saved theme (or ?theme=red|green|blue URL param) before starting canvas
-    let savedTheme = 'blue';
+    // Boot theme cleanly before API hydrates
+    let initialTheme = 'blue';
     try {
         const urlTheme = new URLSearchParams(window.location.search).get('theme')?.toLowerCase();
         const stored = localStorage.getItem('khaled_portfolio_theme');
-        if (urlTheme && themeLabels[urlTheme]) savedTheme = urlTheme;
-        else if (stored && themeLabels[stored]) savedTheme = stored;
+        if (urlTheme && themeLabels[urlTheme]) initialTheme = urlTheme;
+        else if (stored && themeLabels[stored]) initialTheme = stored;
     } catch { /* ignore */ }
-    applyTheme(savedTheme, false);
+    applyTheme(initialTheme, false, false);
 
     if (canvas && ctx && !prefersReducedMotion) {
         initCanvas();
@@ -536,6 +546,8 @@
     const modalCategory = document.getElementById('modal-category');
     const modalTitle = document.getElementById('modal-title');
     const modalSubtitle = document.getElementById('modal-subtitle');
+    const modalCoverWrap = document.getElementById('modal-cover-wrap');
+    const modalCoverImg = document.getElementById('modal-cover-img');
     const modalDesc = document.getElementById('modal-desc');
     const modalHighlights = document.getElementById('modal-highlights');
     const modalTech = document.getElementById('modal-tech');
@@ -561,6 +573,16 @@
         modalCategory.textContent = data.category;
         modalTitle.textContent = data.title;
         modalSubtitle.textContent = data.subtitle;
+        if (modalCoverWrap && modalCoverImg) {
+            if (data.imageUrl) {
+                modalCoverImg.src = data.imageUrl;
+                modalCoverImg.alt = `${data.title} preview`;
+                modalCoverWrap.classList.remove('cms-hidden');
+            } else {
+                modalCoverImg.src = '';
+                modalCoverWrap.classList.add('cms-hidden');
+            }
+        }
         modalDesc.textContent = data.description;
         modalGithub.href = data.github;
         const modalCtaSpan = modalGithub.querySelector('span');
@@ -690,9 +712,13 @@
         if (chosen) chosen.run();
     }
 
+    function getVisibleCmdItems() {
+        return cmdItems.filter(item => viewerThemeSwitchEnabled || item.tag !== 'Color');
+    }
+
     function openCmdPalette() {
         if (!cmdBackdrop) return;
-        filteredCmds = [...cmdItems];
+        filteredCmds = getVisibleCmdItems();
         selectedCmdIdx = 0;
         if (cmdSearchInput) cmdSearchInput.value = '';
         renderCmdList();
@@ -715,7 +741,7 @@
 
     cmdSearchInput?.addEventListener('input', () => {
         const q = cmdSearchInput.value.trim().toLowerCase();
-        filteredCmds = cmdItems.filter(
+        filteredCmds = getVisibleCmdItems().filter(
             item => item.label.toLowerCase().includes(q) || item.tag.toLowerCase().includes(q)
         );
         selectedCmdIdx = 0;
@@ -875,8 +901,10 @@
                 break;
 
             case 'theme':
-                if (themeLabels[arg]) {
-                    applyTheme(arg, true);
+                if (!viewerThemeSwitchEnabled) {
+                    appendTerminalEntry(trimmed, `<div class="term-warn">[LOCKED] Theme selection is controlled by the site administrator.</div>`);
+                } else if (themeLabels[arg]) {
+                    applyTheme(arg, true, true);
                     appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Active theme updated to ${themeLabels[arg]}.</div>`);
                 } else {
                     appendTerminalEntry(trimmed, `<div class="term-warn">Usage: theme &lt;red | green | blue&gt;</div>`);
@@ -1435,12 +1463,25 @@
             const footStatus = document.querySelector('.footer-status strong');
             if (footStatus && data.meta.footerStatusText) footStatus.textContent = data.meta.footerStatusText;
 
-            // Apply CMS default theme unless visitor explicitly overrode it via URL or localStorage
-            const urlTheme = new URLSearchParams(window.location.search).get('theme')?.toLowerCase();
-            let storedTheme = null;
-            try { storedTheme = localStorage.getItem('khaled_portfolio_theme'); } catch { /* ignore */ }
-            if (!urlTheme && !storedTheme && data.meta.defaultTheme && themeLabels[data.meta.defaultTheme]) {
-                applyTheme(data.meta.defaultTheme, false);
+            // Admin-controlled Viewer Theme Switcher & Active Theme
+            const allowSwitch = Boolean(data.meta.allowViewerThemeSwitch);
+            setViewerThemeSwitchVisibility(allowSwitch);
+            const adminTheme = themeLabels[data.meta.defaultTheme] ? data.meta.defaultTheme : 'blue';
+
+            if (!allowSwitch) {
+                // Admin controls viewer theme directly -> always apply Admin's theme
+                applyTheme(adminTheme, false, false);
+            } else {
+                const urlTheme = new URLSearchParams(window.location.search).get('theme')?.toLowerCase();
+                let storedTheme = null;
+                try { storedTheme = localStorage.getItem('khaled_portfolio_theme'); } catch { /* ignore */ }
+                if (urlTheme && themeLabels[urlTheme]) {
+                    applyTheme(urlTheme, false, false);
+                } else if (storedTheme && themeLabels[storedTheme]) {
+                    applyTheme(storedTheme, false, false);
+                } else {
+                    applyTheme(adminTheme, false, false);
+                }
             }
         }
 
@@ -1703,6 +1744,7 @@
                     category: `${String(p.badge || p.category || 'PROJECT').toUpperCase()}`,
                     title: p.title,
                     subtitle: p.modalSubtitle || p.subtitle,
+                    imageUrl: p.imageUrl || '',
                     description: p.description || p.summary,
                     highlights: p.highlights || [],
                     tech: p.tech || [],
@@ -1727,12 +1769,14 @@
                 pGrid.innerHTML = items.map((p) => {
                     const key = String(p.id || p.title || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
                     const isGithub = String(p.url || '').includes('github.com');
+                    const hasImg = Boolean(p.imageUrl && String(p.imageUrl).trim());
                     return `
                         <article class="glass-card spotlight-card project-card reveal fade-up in-view" data-category="${escapeHtml(p.category || 'fullstack')}" data-project="${escapeHtml(key)}">
-                            <div class="project-banner banner-${escapeHtml(p.banner || 'primary')}">
-                                <div class="banner-pattern" aria-hidden="true"></div>
+                            <div class="project-banner ${hasImg ? 'has-image' : `banner-${escapeHtml(p.banner || 'primary')}`}">
+                                ${hasImg
+                                    ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)} cover" class="project-banner-img" loading="lazy"><div class="project-banner-scrim" aria-hidden="true"></div>`
+                                    : `<div class="banner-pattern" aria-hidden="true"></div><div class="project-icon"><i class="${escapeHtml(p.icon || 'fas fa-code')}"></i></div>`}
                                 <span class="project-badge">${escapeHtml(p.badge || p.category)}</span>
-                                <div class="project-icon"><i class="${escapeHtml(p.icon || 'fas fa-code')}"></i></div>
                             </div>
                             <div class="project-body">
                                 <div class="project-meta-top">

@@ -3,10 +3,12 @@ import { getUploadedMedia } from '../lib/store.js';
 export async function GET(request) {
     try {
         const url = new URL(request.url);
-        const type = url.searchParams.get('type') === 'cv' ? 'cv' : 'avatar';
+        const rawType = url.searchParams.get('type');
+        const type = rawType === 'cv' ? 'cv' : (rawType === 'project' ? 'project' : 'avatar');
+        const id = url.searchParams.get('id') || '';
         const download = url.searchParams.get('download') === '1';
 
-        const media = await getUploadedMedia(type);
+        const media = await getUploadedMedia(type, id);
         if (!media || !media.base64) {
             return Response.json({ error: 'Uploaded media not found.' }, { status: 404 });
         }

@@ -344,6 +344,17 @@
         });
     });
 
+    $('toggle-viewer-theme-switch')?.addEventListener('change', (e) => {
+        if (!portfolioData) return;
+        portfolioData.meta.allowViewerThemeSwitch = Boolean(e.target.checked);
+        markDirty(true);
+        showToast(
+            portfolioData.meta.allowViewerThemeSwitch
+                ? 'Viewer theme switcher enabled — click Save & Publish.'
+                : 'Viewer theme locked to Admin selection — click Save & Publish.'
+        );
+    });
+
     /* ======================================================================
        Scalar Two-Way Data Binding
        ====================================================================== */
@@ -433,6 +444,11 @@
     }
 
     function renderSectionToggles() {
+        const viewerToggle = $('toggle-viewer-theme-switch');
+        if (viewerToggle) {
+            viewerToggle.checked = Boolean(portfolioData.meta?.allowViewerThemeSwitch);
+        }
+
         const grid = $('section-toggles-grid');
         grid.innerHTML = SECTION_TOGGLE_LABELS.map(({ key, label }) => {
             const checked = portfolioData.sections?.[key] !== false;
@@ -1026,6 +1042,29 @@
     });
 
     /* ---------- Projects Repository ---------- */
+    async function uploadProjectImage(idx, file) {
+        const proj = portfolioData.projects.items[idx];
+        if (!proj || !file) return;
+        const projId = String(proj.id || proj.title || `proj-${idx}`).toLowerCase().replace(/[^a-z0-9_-]/g, '') || `proj-${idx}`;
+        proj.id = projId;
+
+        showToast(`Uploading image for ${proj.title || 'project'}...`);
+        try {
+            const fd = new FormData();
+            fd.append('type', 'project');
+            fd.append('projectId', projId);
+            fd.append('file', file);
+
+            const res = await apiFetch('/api/upload', { method: 'POST', body: fd });
+            portfolioData.projects.items[idx].imageUrl = res.url;
+            renderProjects();
+            markDirty(true);
+            showToast(`Image uploaded for ${proj.title}! Click Save & Publish if you added new projects.`);
+        } catch (err) {
+            showToast(err.message, true);
+        }
+    }
+
     function renderProjects() {
         const box = $('projects-editor');
         const items = portfolioData.projects.items || [];
@@ -1039,6 +1078,30 @@
                         <button type="button" class="btn btn-danger btn-sm" data-del-proj="${idx}"><i class="fas fa-trash"></i></button>
                     </div>
                 </div>
+
+                <!-- Project Cover Picture Uploader -->
+                <div class="proj-media-row">
+                    <div class="proj-thumb">
+                        ${p.imageUrl
+                            ? `<img src="${esc(resolvePreviewUrl(p.imageUrl))}" alt="${esc(p.title)} cover">`
+                            : `<i class="far fa-image" title="No cover picture yet"></i>`}
+                    </div>
+                    <div class="proj-media-controls">
+                        <div class="field">
+                            <label>Project Cover Picture (Upload or paste image URL)</label>
+                            <input type="text" value="${esc(p.imageUrl || '')}" placeholder="Upload a picture below or paste https://... URL" data-proj-f="${idx}:imageUrl">
+                        </div>
+                        <div class="proj-media-btns">
+                            <label class="btn btn-secondary btn-sm">
+                                <input type="file" accept="image/jpeg,image/png,image/webp" data-proj-upload="${idx}" hidden>
+                                <i class="fas fa-cloud-arrow-up"></i>
+                                <span>${p.imageUrl ? 'Replace Picture' : 'Upload Picture'}</span>
+                            </label>
+                            ${p.imageUrl ? `<button type="button" class="btn btn-ghost btn-sm" data-proj-clear-img="${idx}"><i class="fas fa-xmark"></i> Remove Picture</button>` : ''}
+                        </div>
+                    </div>
+                </div>
+
                 <div class="field-row cols-3">
                     <div class="field"><label>Project Name</label><input type="text" value="${esc(p.title)}" data-proj-f="${idx}:title"></div>
                     <div class="field"><label>Card Subtitle</label><input type="text" value="${esc(p.subtitle)}" data-proj-f="${idx}:subtitle"></div>
@@ -1061,7 +1124,7 @@
                     <div class="field"><label>Live / GitHub URL</label><input type="url" value="${esc(p.url)}" data-proj-f="${idx}:url"></div>
                     <div class="field"><label>Link Label (Live Demo / GitHub)</label><input type="text" value="${esc(p.ctaLabel)}" data-proj-f="${idx}:ctaLabel"></div>
                     <div class="field">
-                        <label>Banner Tint</label>
+                        <label>Banner Tint (when no image)</label>
                         <select data-proj-f="${idx}:banner">
                             <option value="primary" ${p.banner === 'primary' ? 'selected' : ''}>Primary</option>
                             <option value="secondary" ${p.banner === 'secondary' ? 'selected' : ''}>Secondary</option>
@@ -1079,6 +1142,20 @@
             </div>
         `).join('');
 
+        box.querySelectorAll('[data-proj-upload]').forEach((inp) => {
+            inp.addEventListener('change', () => {
+                const file = inp.files?.[0];
+                if (file) uploadProjectImage(Number(inp.dataset.projUpload), file);
+                inp.value = '';
+            });
+        });
+        box.querySelectorAll('[data-proj-clear-img]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                portfolioData.projects.items[Number(btn.dataset.projClearImg)].imageUrl = '';
+                renderProjects();
+                markDirty(true);
+            });
+        });
         box.querySelectorAll('[data-proj-f]').forEach((inp) => {
             inp.addEventListener('input', () => {
                 const [idx, field] = inp.dataset.projF.split(':');
@@ -1130,6 +1207,7 @@
             badge: 'Full Stack',
             banner: 'primary',
             icon: 'fas fa-code',
+            imageUrl: '',
             summary: 'Brief overview displayed on the project card.',
             description: 'Detailed explanation shown inside the project modal.',
             highlights: ['Feature highlight 1', 'Feature highlight 2'],

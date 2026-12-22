@@ -8,7 +8,9 @@
     <meta property="og:title" content="Khaled Bin A. Rob — Portfolio">
     <meta property="og:description" content="NOC Operations, Software Quality Assurance, Full-Stack MERN Development &amp; Cybersecurity.">
     <meta property="og:type" content="website">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23050914'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='url(%23g)' font-family='monospace' font-weight='700' font-size='28'%3EKR%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -58,8 +60,8 @@
             </nav>
 
             <div class="nav-actions">
-                <!-- Curated RGB Accent Theme Switcher -->
-                <div class="theme-switcher" role="group" aria-label="Color theme selector">
+                <!-- Curated RGB Accent Theme Switcher (visibility controlled via /admin) -->
+                <div class="theme-switcher cms-hidden" id="viewer-theme-switcher" role="group" aria-label="Color theme selector">
                     <button type="button" class="theme-dot" data-set-theme="red" title="Crimson Red Theme" aria-label="Crimson Red Theme" aria-pressed="false"></button>
                     <button type="button" class="theme-dot" data-set-theme="green" title="Emerald Green Theme" aria-label="Emerald Green Theme" aria-pressed="false"></button>
                     <button type="button" class="theme-dot active" data-set-theme="blue" title="Sapphire Blue Theme" aria-label="Sapphire Blue Theme" aria-pressed="true"></button>
@@ -1014,6 +1016,9 @@
             <span class="card-tag" id="modal-category">PROJECT_SPEC</span>
             <h3 id="modal-title" class="modal-title"></h3>
             <p id="modal-subtitle" class="modal-subtitle"></p>
+            <div class="modal-cover-wrap cms-hidden" id="modal-cover-wrap">
+                <img id="modal-cover-img" src="" alt="Project cover preview">
+            </div>
             <p id="modal-desc" class="body-copy"></p>
 
             <div class="modal-section">
