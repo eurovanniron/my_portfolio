@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="blue">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khaled Bin A. Rob — NOC Engineer, SQA &amp; Full-Stack Developer</title>
+    <meta name="description" content="Khaled Bin A. Rob — NOC Professional with 3.5+ years of network operations experience, Software Tester at BornoSoft, BSc SWE (Cyber Security Major) student at DIU, Full-Stack Developer &amp; Aspiring Penetration Tester.">
+    <meta property="og:title" content="Khaled Bin A. Rob — Portfolio">
+    <meta property="og:description" content="NOC Operations, Software Quality Assurance, Full-Stack MERN Development &amp; Cybersecurity.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23050914'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='url(%23g)' font-family='monospace' font-weight='700' font-size='28'%3EKR%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Shared SVG Gradient Definitions for Circular Gauges -->
+    <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+            <linearGradient id="ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--accent-primary)" />
+                <stop offset="55%" stop-color="var(--accent-mid)" />
+                <stop offset="100%" stop-color="var(--accent-secondary)" />
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <!-- Top Scroll Progress -->
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <!-- Ambient Background Layers -->
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="ambient-orb orb-primary"></div>
+        <div class="ambient-orb orb-secondary"></div>
+        <div class="ambient-orb orb-warm"></div>
+        <div class="ambient-grid"></div>
+    </div>
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- Navigation -->
+    <header class="navbar" id="navbar">
+        <div class="container nav-inner">
+            <a href="#home" class="logo" aria-label="Khaled Bin A. Rob Home">
+                <span class="logo-bracket">&lt;</span><span class="logo-text">KHALED</span><span class="logo-accent">.ROB</span><span class="logo-bracket">/&gt;</span>
+            </a>
+
+            <nav aria-label="Primary navigation">
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="#home" class="nav-link active">Home</a></li>
+                    <li><a href="#about" class="nav-link">About</a></li>
+                    <li><a href="#capabilities" class="nav-link">Services</a></li>
+                    <li><a href="#skills" class="nav-link">Skills</a></li>
+                    <li><a href="#projects" class="nav-link">Projects</a></li>
+                    <li><a href="#contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-actions">
+                <!-- Curated RGB Accent Theme Switcher -->
+                <div class="theme-switcher" role="group" aria-label="Color theme selector">
+                    <button type="button" class="theme-dot" data-set-theme="red" title="Crimson Red Theme" aria-label="Crimson Red Theme" aria-pressed="false"></button>
+                    <button type="button" class="theme-dot" data-set-theme="green" title="Emerald Green Theme" aria-label="Emerald Green Theme" aria-pressed="false"></button>
+                    <button type="button" class="theme-dot active" data-set-theme="blue" title="Sapphire Blue Theme" aria-label="Sapphire Blue Theme" aria-pressed="true"></button>
+                </div>
+
+                <!-- Spotlight Command Palette Trigger -->
+                <button type="button" class="cmd-trigger-btn" id="open-cmd-btn" title="Quick Command Palette (Ctrl + K)" aria-label="Open quick command palette">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <kbd>Ctrl K</kbd>
+                </button>
+
+                <!-- Direct CV Download -->
+                <a href="My%20CV.pdf" download="Khaled_Bin_A_Rob_CV.pdf" class="nav-cv-btn cv-download-trigger" title="Download CV (PDF)">
+                    <i class="fas fa-file-arrow-down"></i>
+                    <span>CV</span>
+                </a>
+
+                <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero">
+            <div class="container">
+                <div class="hero-grid">
+                    <!-- Left Column -->
+                    <div class="hero-content reveal from-left">
+                        <div class="status-pill">
+                            <span class="status-dot"></span>
+                            <span>ONLINE // OPEN TO OPPORTUNITIES</span>
+                        </div>
+
+                        <h1 class="hero-title">
+                            Hi, I&rsquo;m <span class="gradient-text">Khaled Bin A. Rob</span>
+                        </h1>
+
+                        <div class="hero-role-bar" aria-live="polite">
+                            <span class="role-prompt">~/role $</span>
+                            <span class="typing-text"></span>
+                            <span class="cursor" aria-hidden="true"></span>
+                        </div>
+
+                        <p class="hero-desc">
+                            Network engineer with <strong>3.5+ years</strong> in NOC operations, real-time monitoring, and incident response. Currently working as a <strong>Software Tester at BornoSoft</strong> while pursuing a B.Sc. in SWE (Cyber Security Major) at DIU &mdash; bridging infrastructure reliability, software quality, full-stack development, and ethical hacking.
+                        </p>
+
+                        <!-- Interactive Terminal -->
+                        <div class="terminal-window" id="interactive-terminal">
+                            <div class="terminal-header">
+                                <div class="terminal-controls" aria-hidden="true">
+                                    <span class="terminal-dot dot-red"></span>
+                                    <span class="terminal-dot dot-amber"></span>
+                                    <span class="terminal-dot dot-emerald"></span>
+                                </div>
+                                <div class="terminal-title">khaled@midnight-ops:~ &mdash; interactive bash</div>
+                                <button type="button" class="terminal-clear-btn" id="terminal-clear-btn" title="Clear terminal">clear</button>
+                            </div>
+
+                            <div class="terminal-body" id="terminal-output" role="log" aria-live="polite" tabindex="0">
+                                <div class="term-line">
+                                    <span class="term-prompt">guest@khaled:~$</span>
+                                    <span class="term-cmd"> ./initialize.sh</span>
+                                </div>
+                                <div class="term-block">
+                                    <div class="term-ok">[OK] Profile loaded: Khaled Bin A. Rob (Dhaka, BD)</div>
+                                    <div class="term-ok">[OK] Active role: Software Tester @ BornoSoft | 3.5+ yrs NOC</div>
+                                    <div class="term-info">[TIP] Type <span class="term-highlight">help</span>, <span class="term-highlight">cv</span>, or press <span class="term-highlight">Ctrl+K</span> for quick actions.</div>
+                                </div>
+                            </div>
+
+                            <form class="terminal-input-row" id="terminal-form" autocomplete="off">
+                                <label for="terminal-input" class="sr-only">Enter terminal command</label>
+                                <span class="term-prompt">guest@khaled:~$</span>
+                                <input
+                                    type="text"
+                                    id="terminal-input"
+                                    class="terminal-input"
+                                    placeholder="Type 'help', 'neofetch', 'cv', 'projects'..."
+                                    spellcheck="false"
+                                    autocapitalize="off"
+                                >
+                            </form>
+
+                            <div class="terminal-chips" aria-label="Quick terminal commands">
+                                <button type="button" class="term-chip" data-cmd="help">help</button>
+                                <button type="button" class="term-chip" data-cmd="neofetch">neofetch</button>
+                                <button type="button" class="term-chip" data-cmd="whoami">whoami</button>
+                                <button type="button" class="term-chip" data-cmd="skills">skills</button>
+                                <button type="button" class="term-chip" data-cmd="projects">projects</button>
+                                <button type="button" class="term-chip" data-cmd="cv">cv</button>
+                                <button type="button" class="term-chip" data-cmd="contact">contact</button>
+                                <button type="button" class="term-chip" data-cmd="matrix">matrix</button>
+                            </div>
+                        </div>
+
+                        <div class="hero-actions">
+                            <a href="My%20CV.pdf" download="Khaled_Bin_A_Rob_CV.pdf" class="btn btn-primary cv-download-trigger">
+                                <i class="fas fa-download"></i>
+                                <span>Download CV</span>
+                            </a>
+                            <button type="button" class="btn btn-secondary" id="open-cv-modal-btn">
+                                <i class="far fa-file-lines"></i>
+                                <span>Preview CV</span>
+                            </button>
+                            <a href="#contact" class="btn btn-ghost">
+                                <span>Let&rsquo;s Talk</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="hero-bottom-bar">
+                            <div class="social-links">
+                                <a href="https://github.com/rob2305341207" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                                <a href="https://www.linkedin.com/in/khaled-bin-a-rob-2178a1277/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                                <a href="https://x.com/EurovanN8531" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">
+                                    <i class="fab fa-x-twitter"></i>
+                                </a>
+                                <a href="https://www.facebook.com/fahim.muntasir.597481/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                            </div>
+
+                            <button type="button" class="inline-copy-link copy-trigger" data-copy="khaledbinarob@gmail.com" data-label="Email">
+                                <i class="far fa-copy"></i>
+                                <span>khaledbinarob@gmail.com</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Interactive 3D Responsive Portrait -->
+                    <div class="hero-visual reveal from-right">
+                        <div class="portrait-perspective">
+                            <div class="portrait-3d-stage" id="portrait-3d-stage" tabindex="0" aria-label="Interactive 3D portrait of Khaled Bin A. Rob">
+                                <!-- Layer 0: Volumetric Depth Shadow -->
+                                <div class="portrait-depth-aura" aria-hidden="true"></div>
+
+                                <!-- Layer 1: 3D Metallic Glass Card Chassis -->
+                                <div class="portrait-frame-3d">
+                                    <div class="portrait-media-wrap">
+                                        <img src="profile.jpg" alt="Portrait of Khaled Bin A. Rob" class="profile-img" draggable="false">
+                                        <div class="portrait-vignette" aria-hidden="true"></div>
+                                        <!-- Layer 2: Dynamic Holographic Glare -->
+                                        <div class="portrait-glare" id="portrait-glare" aria-hidden="true"></div>
+                                        <!-- Subtle Identity Overlay -->
+                                        <div class="portrait-caption">
+                                            <span class="caption-tag">DHAKA, BD</span>
+                                            <span class="caption-coords">23.89° N, 90.33° E</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Layer 3: Floating 3D Precision Corners -->
+                                <div class="portrait-corners-3d" aria-hidden="true">
+                                    <span class="corner tl"></span>
+                                    <span class="corner tr"></span>
+                                    <span class="corner bl"></span>
+                                    <span class="corner br"></span>
+                                </div>
+
+                                <!-- Layer 4: Floating Parallax Telemetry Badges -->
+                                <div class="floating-badge badge-top">
+                                    <i class="fas fa-shield-halved"></i>
+                                    <div>
+                                        <strong>3.5+ Years</strong>
+                                        <span>NOC Operations</span>
+                                    </div>
+                                </div>
+
+                                <div class="floating-badge badge-bottom">
+                                    <i class="fas fa-bug-slash"></i>
+                                    <div>
+                                        <strong>SQA Tester</strong>
+                                        <span>@ BornoSoft</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="portrait-3d-hint" id="portrait-3d-hint">
+                                <i class="fas fa-cube"></i>
+                                <span>Interactive 3D &mdash; hover or drag to tilt</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats Bar -->
+                <div class="stats-strip reveal fade-up" id="stats-strip">
+                    <div class="stat-item">
+                        <span class="stat-value" data-target="3.5" data-suffix="+" data-decimals="1">3.5+</span>
+                        <span class="stat-label">Years in NOC &amp; Ops</span>
+                    </div>
+                    <div class="stat-divider" aria-hidden="true"></div>
+                    <div class="stat-item">
+                        <span class="stat-value" data-target="2" data-suffix="" data-decimals="0">2</span>
+                        <span class="stat-label">Industry Roles</span>
+                    </div>
+                    <div class="stat-divider" aria-hidden="true"></div>
+                    <div class="stat-item">
+                        <span class="stat-value" data-target="3" data-suffix="+" data-decimals="0">3+</span>
+                        <span class="stat-label">Featured Projects</span>
+                    </div>
+                    <div class="stat-divider" aria-hidden="true"></div>
+                    <div class="stat-item">
+                        <span class="stat-value" data-target="5" data-suffix="" data-decimals="0">5</span>
+                        <span class="stat-label">Languages Spoken</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About & Journey Section -->
+        <section id="about" class="section section-alt">
+            <div class="container">
+                <div class="section-header reveal fade-up">
+                    <span class="section-eyebrow">01 // SYSTEM_INFO</span>
+                    <h2 class="section-title">About &amp; <span class="gradient-text">Journey</span></h2>
+                    <p class="section-subtitle">Combining real-world network operations experience with software quality engineering, software engineering fundamentals, and a security-first mindset.</p>
+                </div>
+
+                <div class="about-grid">
+                    <!-- Identity Card -->
+                    <div class="glass-card spotlight-card identity-card reveal from-left">
+                        <div class="card-header-row">
+                            <span class="card-tag"><i class="fas fa-id-badge"></i> IDENTITY_PROFILE</span>
+                            <span class="card-status"><span class="status-dot"></span> Verified</span>
+                        </div>
+
+                        <h3 class="card-heading">Engineering resilient systems from network layer to user experience.</h3>
+
+                        <p class="body-copy">
+                            I am a dedicated technologist with over 3.5 years of hands-on experience maintaining ISP network stability, responding to incidents, and troubleshooting complex infrastructure issues. Currently working as a Software Tester at BornoSoft while pursuing my B.Sc. in Software Engineering (Cyber Security Major) at Daffodil International University.
+                        </p>
+                        <p class="body-copy">
+                            Beyond operations and quality assurance, I build full-stack web applications and desktop utilities, with a deep passion for <strong>Ethical Hacking</strong>, <strong>DevOps automation</strong>, and <strong>Artificial Intelligence</strong>.
+                        </p>
+
+                        <div class="profile-meta-list">
+                            <div class="meta-row">
+                                <span class="meta-key"><i class="fas fa-map-marker-alt"></i> Location</span>
+                                <span class="meta-val">Ashulia, Savar, Dhaka (1349)</span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="meta-key"><i class="fas fa-briefcase"></i> Current Role</span>
+                                <span class="meta-val">Software Tester @ BornoSoft</span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="meta-key"><i class="fas fa-graduation-cap"></i> Education</span>
+                                <span class="meta-val">B.Sc. Software Eng. (Cyber Security) @ DIU</span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="meta-key"><i class="fas fa-crosshairs"></i> Focus Areas</span>
+                                <span class="meta-val">Pentesting, DevOps, AI &amp; SQA</span>
+                            </div>
+                        </div>
+
+                        <div class="quick-contact-pills">
+                            <a href="My%20CV.pdf" download="Khaled_Bin_A_Rob_CV.pdf" class="pill-action pill-accent cv-download-trigger">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>Download Resume (PDF)</span>
+                                <i class="fas fa-arrow-down pill-copy-icon"></i>
+                            </a>
+                            <button type="button" class="pill-action copy-trigger" data-copy="khaledbinarob@gmail.com" data-label="Email">
+                                <i class="fas fa-envelope"></i>
+                                <span>khaledbinarob@gmail.com</span>
+                                <i class="far fa-copy pill-copy-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Career & Education Timeline -->
+                    <div class="glass-card spotlight-card timeline-card reveal from-right">
+                        <div class="card-header-row">
+                            <span class="card-tag"><i class="fas fa-code-branch"></i> CAREER_LOG</span>
+                            <div class="timeline-tabs" role="tablist" aria-label="Filter journey">
+                                <button type="button" class="tab-btn active" data-timeline="all" role="tab" aria-selected="true">All</button>
+                                <button type="button" class="tab-btn" data-timeline="work" role="tab" aria-selected="false">Work</button>
+                                <button type="button" class="tab-btn" data-timeline="education" role="tab" aria-selected="false">Education</button>
+                            </div>
+                        </div>
+
+                        <div class="timeline-list">
+                            <article class="timeline-entry" data-type="work">
+                                <div class="timeline-marker marker-active"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-top">
+                                        <span class="timeline-badge badge-work">Experience</span>
+                                        <span class="timeline-date">Feb 2026 &mdash; Present</span>
+                                    </div>
+                                    <h4>Software Tester</h4>
+                                    <div class="timeline-org">
+                                        <a href="https://bornosoftnr.com/" target="_blank" rel="noopener noreferrer">
+                                            BornoSoft <i class="fas fa-arrow-up-right-from-square"></i>
+                                        </a>
+                                        <span class="timeline-loc">&bull; Savar, Dhaka</span>
+                                    </div>
+                                    <p>Executing structured functional &amp; regression testing, identifying edge-case defects, and partnering with developers to ensure high-quality releases.</p>
+                                </div>
+                            </article>
+
+                            <article class="timeline-entry" data-type="education">
+                                <div class="timeline-marker marker-secondary"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-top">
+                                        <span class="timeline-badge badge-edu">Education</span>
+                                        <span class="timeline-date">Jun 2023 &mdash; Present</span>
+                                    </div>
+                                    <h4>B.Sc. in Software Engineering (Cyber Security Major)</h4>
+                                    <div class="timeline-org">
+                                        <a href="https://www.daffodilvarsity.edu.bd/" target="_blank" rel="noopener noreferrer">
+                                            Daffodil International University <i class="fas fa-arrow-up-right-from-square"></i>
+                                        </a>
+                                        <span class="timeline-loc">&bull; CGPA: 3.20</span>
+                                    </div>
+                                    <p>Majoring in Cyber Security alongside algorithms, operating systems, computer networks, machine learning, deep learning, and software engineering.</p>
+                                </div>
+                            </article>
+
+                            <article class="timeline-entry" data-type="work">
+                                <div class="timeline-marker"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-top">
+                                        <span class="timeline-badge badge-work">Experience</span>
+                                        <span class="timeline-date">Dec 2019 &mdash; Jun 2023</span>
+                                    </div>
+                                    <h4>Network Operator (NOC)</h4>
+                                    <div class="timeline-org">
+                                        <a href="https://www.exploreonlinebd.net/" target="_blank" rel="noopener noreferrer">
+                                            Explore Online ISP <i class="fas fa-arrow-up-right-from-square"></i>
+                                        </a>
+                                        <span class="timeline-loc">&bull; Mohammadpur, Dhaka</span>
+                                    </div>
+                                    <p>3.5+ years managing live ISP network monitoring, proactive incident response, routing &amp; connectivity troubleshooting, and customer escalation support.</p>
+                                </div>
+                            </article>
+
+                            <article class="timeline-entry" data-type="education">
+                                <div class="timeline-marker"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-top">
+                                        <span class="timeline-badge badge-edu">Education</span>
+                                        <span class="timeline-date">May 2018 &mdash; Jun 2020</span>
+                                    </div>
+                                    <h4>Higher Secondary Certificate (HSC &mdash; Science)</h4>
+                                    <div class="timeline-org">
+                                        <a href="https://www.hajigonjdc.edu.bd/" target="_blank" rel="noopener noreferrer">
+                                            Haziganj Degree College <i class="fas fa-arrow-up-right-from-square"></i>
+                                        </a>
+                                        <span class="timeline-loc">&bull; GPA: 3.92</span>
+                                    </div>
+                                    <p>Built a strong analytical foundation in mathematics, physics, and information technology.</p>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Capabilities / Services Section -->
+        <section id="capabilities" class="section">
+            <div class="container">
+                <div class="section-header reveal fade-up">
+                    <span class="section-eyebrow">02 // CORE_CAPABILITIES</span>
+                    <h2 class="section-title">What I <span class="gradient-text">Bring</span></h2>
+                    <p class="section-subtitle">A multidisciplinary skill set uniting reliable infrastructure operations, rigorous quality testing, and modern software development.</p>
+                </div>
+
+                <div class="capabilities-grid stagger-group">
+                    <article class="glass-card spotlight-card capability-card reveal fade-up stagger-item">
+                        <div class="cap-icon icon-primary">
+                            <i class="fas fa-network-wired"></i>
+                        </div>
+                        <h3>NOC &amp; Network Operations</h3>
+                        <p>Proactive network monitoring, fault isolation, bandwidth &amp; uptime optimization, and rapid incident response honed over 3.5+ years in ISP operations.</p>
+                        <ul class="cap-list">
+                            <li>24/7 Monitoring &amp; Incident Triage</li>
+                            <li>Troubleshooting &amp; Root Cause Analysis</li>
+                            <li>Infrastructure Stability &amp; Support</li>
+                        </ul>
+                    </article>
+
+                    <article class="glass-card spotlight-card capability-card reveal fade-up stagger-item">
+                        <div class="cap-icon icon-secondary">
+                            <i class="fas fa-vial-circle-check"></i>
+                        </div>
+                        <h3>Software Quality Assurance</h3>
+                        <p>Systematic software validation, exploratory bug hunting, regression verification, and detailed defect reporting to ship dependable applications.</p>
+                        <ul class="cap-list">
+                            <li>Test Case Design &amp; Execution</li>
+                            <li>Functional &amp; UI/UX Verification</li>
+                            <li>Bug Tracking &amp; Quality Sign-Off</li>
+                        </ul>
+                    </article>
+
+                    <article class="glass-card spotlight-card capability-card reveal fade-up stagger-item">
+                        <div class="cap-icon icon-mid">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <h3>Full-Stack Development</h3>
+                        <p>Building responsive web platforms with the MERN stack and high-efficiency desktop utilities in C with clean APIs and structured data models.</p>
+                        <ul class="cap-list">
+                            <li>MERN Stack &amp; RESTful APIs</li>
+                            <li>Authentication &amp; QR Workflows</li>
+                            <li>C Systems &amp; File I/O Applications</li>
+                        </ul>
+                    </article>
+
+                    <article class="glass-card spotlight-card capability-card reveal fade-up stagger-item">
+                        <div class="cap-icon icon-emerald">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <h3>Security &amp; Hardening</h3>
+                        <p>Aspiring penetration tester focused on identifying vulnerabilities early, hardening Linux environments, and integrating security into DevOps workflows.</p>
+                        <ul class="cap-list">
+                            <li>Ethical Hacking &amp; Security Mindset</li>
+                            <li>OS &amp; Network Hardening</li>
+                            <li>DevOps &amp; AI Security Exploration</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills, Languages & Achievements Section -->
+        <section id="skills" class="section section-alt">
+            <div class="container">
+                <div class="section-header reveal fade-up">
+                    <span class="section-eyebrow">03 // SKILL_MATRIX</span>
+                    <h2 class="section-title">Technical <span class="gradient-text">Arsenal</span></h2>
+                    <p class="section-subtitle">Core domains, security &amp; AI specializations, spoken languages, and academic competition milestones.</p>
+                </div>
+
+                <div class="skills-bento">
+                    <!-- Core Engineering -->
+                    <div class="glass-card spotlight-card skill-panel reveal from-left">
+                        <div class="panel-title-row">
+                            <div class="panel-icon"><i class="fas fa-microchip"></i></div>
+                            <div>
+                                <h3>Core Technical Stack</h3>
+                                <p class="panel-sub">Infrastructure, development &amp; CS fundamentals</p>
+                            </div>
+                        </div>
+                        <div class="skill-chips">
+                            <span class="skill-chip">Winbox &amp; OLT Config</span>
+                            <span class="skill-chip">Cisco Packet Tracer</span>
+                            <span class="skill-chip">Billing Server</span>
+                            <span class="skill-chip">Wireshark</span>
+                            <span class="skill-chip">Burp Suite</span>
+                            <span class="skill-chip">Nmap &amp; Nikto</span>
+                            <span class="skill-chip">SQLmap</span>
+                            <span class="skill-chip">Metasploit</span>
+                            <span class="skill-chip">Autopsy</span>
+                            <span class="skill-chip">OWASP Top 10</span>
+                            <span class="skill-chip">PyTorch &amp; Pandas</span>
+                            <span class="skill-chip">Computer Vision</span>
+                            <span class="skill-chip">Deep Learning</span>
+                            <span class="skill-chip">MERN &amp; REST API</span>
+                            <span class="skill-chip">C Programming</span>
+                            <span class="skill-chip">SQA Testing</span>
+                        </div>
+                    </div>
+
+                    <!-- Specializations -->
+                    <div class="glass-card spotlight-card skill-panel reveal from-right">
+                        <div class="panel-title-row">
+                            <div class="panel-icon icon-secondary"><i class="fas fa-shield-virus"></i></div>
+                            <div>
+                                <h3>Specializations &amp; Research</h3>
+                                <p class="panel-sub">High-growth tracks I actively sharpen</p>
+                            </div>
+                        </div>
+                        <div class="specialization-cards">
+                            <div class="spec-item">
+                                <div class="spec-head">
+                                    <i class="fas fa-terminal"></i>
+                                    <h4>Ethical Hacking &amp; Pentesting</h4>
+                                </div>
+                                <p>Security assessment, network defense, vulnerability analysis, and hardened Linux workflows.</p>
+                            </div>
+                            <div class="spec-item">
+                                <div class="spec-head">
+                                    <i class="fas fa-brain"></i>
+                                    <h4>Artificial Intelligence &amp; ML</h4>
+                                </div>
+                                <p>Machine learning foundations, intelligent automation, and data-driven problem solving.</p>
+                            </div>
+                            <div class="spec-item">
+                                <div class="spec-head">
+                                    <i class="fas fa-gears"></i>
+                                    <h4>DevOps &amp; Reliability</h4>
+                                </div>
+                                <p>Bridging NOC operational discipline with modern deployment, monitoring, and automation.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Language Protocols: Redesigned Radial SVG Ring Cards (No Sliders!) -->
+                    <div class="glass-card spotlight-card skill-panel panel-span-2 reveal fade-up" id="language-panel">
+                        <div class="panel-title-row">
+                            <div class="panel-icon icon-mid"><i class="fas fa-globe"></i></div>
+                            <div>
+                                <h3>Language Protocols</h3>
+                                <p class="panel-sub">Multilingual communication fluency across 5 languages</p>
+                            </div>
+                        </div>
+
+                        <div class="language-cards-grid">
+                            <div class="lang-card" data-percent="100">
+                                <div class="lang-ring-wrap">
+                                    <svg class="lang-ring" viewBox="0 0 88 88" aria-hidden="true">
+                                        <circle class="ring-track" cx="44" cy="44" r="36" />
+                                        <circle class="ring-fill" cx="44" cy="44" r="36" />
+                                    </svg>
+                                    <div class="ring-center">
+                                        <span class="ring-cefr">C2</span>
+                                        <span class="ring-pct">100%</span>
+                                    </div>
+                                </div>
+                                <div class="lang-info">
+                                    <h4>Bangla</h4>
+                                    <span class="lang-native" lang="bn">বাংলা</span>
+                                    <span class="lang-tier-pill tier-native">Native</span>
+                                </div>
+                            </div>
+
+                            <div class="lang-card" data-percent="85">
+                                <div class="lang-ring-wrap">
+                                    <svg class="lang-ring" viewBox="0 0 88 88" aria-hidden="true">
+                                        <circle class="ring-track" cx="44" cy="44" r="36" />
+                                        <circle class="ring-fill" cx="44" cy="44" r="36" />
+                                    </svg>
+                                    <div class="ring-center">
+                                        <span class="ring-cefr">C1</span>
+                                        <span class="ring-pct">85%</span>
+                                    </div>
+                                </div>
+                                <div class="lang-info">
+                                    <h4>English</h4>
+                                    <span class="lang-native">Global Tech</span>
+                                    <span class="lang-tier-pill tier-pro">Professional</span>
+                                </div>
+                            </div>
+
+                            <div class="lang-card" data-percent="70">
+                                <div class="lang-ring-wrap">
+                                    <svg class="lang-ring" viewBox="0 0 88 88" aria-hidden="true">
+                                        <circle class="ring-track" cx="44" cy="44" r="36" />
+                                        <circle class="ring-fill" cx="44" cy="44" r="36" />
+                                    </svg>
+                                    <div class="ring-center">
+                                        <span class="ring-cefr">B2</span>
+                                        <span class="ring-pct">70%</span>
+                                    </div>
+                                </div>
+                                <div class="lang-info">
+                                    <h4>Arabic</h4>
+                                    <span class="lang-native" lang="ar">العربية</span>
+                                    <span class="lang-tier-pill tier-working">Working</span>
+                                </div>
+                            </div>
+
+                            <div class="lang-card" data-percent="65">
+                                <div class="lang-ring-wrap">
+                                    <svg class="lang-ring" viewBox="0 0 88 88" aria-hidden="true">
+                                        <circle class="ring-track" cx="44" cy="44" r="36" />
+                                        <circle class="ring-fill" cx="44" cy="44" r="36" />
+                                    </svg>
+                                    <div class="ring-center">
+                                        <span class="ring-cefr">B1</span>
+                                        <span class="ring-pct">65%</span>
+                                    </div>
+                                </div>
+                                <div class="lang-info">
+                                    <h4>Hindi</h4>
+                                    <span class="lang-native" lang="hi">हिन्दी</span>
+                                    <span class="lang-tier-pill tier-conv">Conversational</span>
+                                </div>
+                            </div>
+
+                            <div class="lang-card" data-percent="60">
+                                <div class="lang-ring-wrap">
+                                    <svg class="lang-ring" viewBox="0 0 88 88" aria-hidden="true">
+                                        <circle class="ring-track" cx="44" cy="44" r="36" />
+                                        <circle class="ring-fill" cx="44" cy="44" r="36" />
+                                    </svg>
+                                    <div class="ring-center">
+                                        <span class="ring-cefr">B1</span>
+                                        <span class="ring-pct">60%</span>
+                                    </div>
+                                </div>
+                                <div class="lang-info">
+                                    <h4>Urdu</h4>
+                                    <span class="lang-native" lang="ur">اردو</span>
+                                    <span class="lang-tier-pill tier-conv">Conversational</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Certifications & Achievements -->
+                    <div class="glass-card spotlight-card skill-panel panel-span-2 reveal fade-up" id="certifications-panel">
+                        <div class="panel-title-row">
+                            <div class="panel-icon icon-warm"><i class="fas fa-award"></i></div>
+                            <div>
+                                <h3>Certifications &amp; Achievements</h3>
+                                <p class="panel-sub">Verified security training &amp; campus competition honors</p>
+                            </div>
+                        </div>
+                        <div class="awards-grid">
+                            <div class="award-card">
+                                <div class="award-icon icon-primary">
+                                    <i class="fas fa-certificate"></i>
+                                </div>
+                                <div class="award-body">
+                                    <h4>Cybersecurity &amp; Ethical Hacking</h4>
+                                    <span class="award-org">Certification &bull; Ostad</span>
+                                    <p>Hands-on training covering vulnerability assessment, OWASP Top 10, network security, and ethical penetration testing.</p>
+                                </div>
+                            </div>
+
+                            <div class="award-card">
+                                <div class="award-icon icon-emerald">
+                                    <i class="fas fa-bug"></i>
+                                </div>
+                                <div class="award-body">
+                                    <h4>Intro to Hacking &amp; Bug Bounty</h4>
+                                    <span class="award-org">Certification &bull; Ostad</span>
+                                    <p>Practical reconnaissance, web exploitation fundamentals, Burp Suite workflows, and responsible vulnerability reporting.</p>
+                                </div>
+                            </div>
+
+                            <div class="award-card">
+                                <div class="award-icon award-warm">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                                <div class="award-body">
+                                    <h4>Idea Poster Presentation</h4>
+                                    <span class="award-org">Award &bull; Data Science Club, DIU</span>
+                                    <p>Presented data-driven innovation and problem-solving architecture at Daffodil International University.</p>
+                                </div>
+                            </div>
+
+                            <div class="award-card">
+                                <div class="award-icon award-secondary">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <div class="award-body">
+                                    <h4>Robo Soccer Competition</h4>
+                                    <span class="award-org">Award &bull; BUET Robotics Club</span>
+                                    <p>Competed in robotics engineering, hardware control, and real-time arena strategy at BUET.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="section">
+            <div class="container">
+                <div class="section-header-split reveal fade-up">
+                    <div>
+                        <span class="section-eyebrow">04 // PROJECT_REPOSITORY</span>
+                        <h2 class="section-title">Featured <span class="gradient-text">Projects</span></h2>
+                    </div>
+
+                    <div class="project-filters" role="group" aria-label="Filter projects by category">
+                        <button type="button" class="filter-btn active" data-filter="all">All (3)</button>
+                        <button type="button" class="filter-btn" data-filter="fullstack">Full Stack</button>
+                        <button type="button" class="filter-btn" data-filter="systems">Systems / C</button>
+                    </div>
+                </div>
+
+                <div class="projects-grid stagger-group">
+                    <!-- BARTER -->
+                    <article class="glass-card spotlight-card project-card reveal fade-up stagger-item" data-category="fullstack" data-project="barter">
+                        <div class="project-banner banner-primary">
+                            <div class="banner-pattern" aria-hidden="true"></div>
+                            <span class="project-badge">Full Stack</span>
+                            <div class="project-icon">
+                                <i class="fas fa-exchange-alt"></i>
+                            </div>
+                        </div>
+                        <div class="project-body">
+                            <div class="project-meta-top">
+                                <h3>BARTER</h3>
+                                <span class="project-type">Skill Exchange Platform</span>
+                            </div>
+                            <p>A decentralized peer-to-peer skill-sharing platform built on the MERN stack, enabling people to trade skills directly without currency intermediaries.</p>
+                            <div class="project-tech">
+                                <span>MongoDB</span>
+                                <span>Express</span>
+                                <span>React</span>
+                                <span>Node.js</span>
+                                <span>REST API</span>
+                            </div>
+                            <div class="project-footer">
+                                <button type="button" class="project-link-btn open-modal-btn" data-project="barter">
+                                    <i class="fas fa-circle-info"></i>
+                                    <span>View Details</span>
+                                </button>
+                                <a href="https://barter-nvob4yher-rob2305341207-gifs-projects.vercel.app/" target="_blank" rel="noopener noreferrer" class="project-ext-link">
+                                    <i class="fas fa-arrow-up-right-from-square"></i>
+                                    <span>Live Demo</span>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- SHOPPER -->
+                    <article class="glass-card spotlight-card project-card reveal fade-up stagger-item" data-category="systems" data-project="shopper">
+                        <div class="project-banner banner-secondary">
+                            <div class="banner-pattern" aria-hidden="true"></div>
+                            <span class="project-badge">Systems / C</span>
+                            <div class="project-icon">
+                                <i class="fas fa-calculator"></i>
+                            </div>
+                        </div>
+                        <div class="project-body">
+                            <div class="project-meta-top">
+                                <h3>SHOPPER</h3>
+                                <span class="project-type">Retail Billing Software</span>
+                            </div>
+                            <p>Lightweight, ultra-fast desktop accounting and invoicing solution engineered for retail environments using pure C and persistent file I/O.</p>
+                            <div class="project-tech">
+                                <span>C Language</span>
+                                <span>Desktop CLI</span>
+                                <span>File I/O</span>
+                                <span>Data Structures</span>
+                            </div>
+                            <div class="project-footer">
+                                <button type="button" class="project-link-btn open-modal-btn" data-project="shopper">
+                                    <i class="fas fa-circle-info"></i>
+                                    <span>View Details</span>
+                                </button>
+                                <a href="https://github.com/rob2305341207" target="_blank" rel="noopener noreferrer" class="project-ext-link">
+                                    <i class="fab fa-github"></i>
+                                    <span>GitHub</span>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- ONUDAAN -->
+                    <article class="glass-card spotlight-card project-card reveal fade-up stagger-item" data-category="fullstack" data-project="onudaan">
+                        <div class="project-banner banner-mid">
+                            <div class="banner-pattern" aria-hidden="true"></div>
+                            <span class="project-badge">Full Stack</span>
+                            <div class="project-icon">
+                                <i class="fas fa-qrcode"></i>
+                            </div>
+                        </div>
+                        <div class="project-body">
+                            <div class="project-meta-top">
+                                <h3>ONUDAAN</h3>
+                                <span class="project-type">Beneficiary Verification</span>
+                            </div>
+                            <p>QR-based beneficiary management platform designed for transparent identity verification, fraud prevention, and community story tracking.</p>
+                            <div class="project-tech">
+                                <span>MERN Stack</span>
+                                <span>QR Verification</span>
+                                <span>Auth</span>
+                                <span>Security</span>
+                            </div>
+                            <div class="project-footer">
+                                <button type="button" class="project-link-btn open-modal-btn" data-project="onudaan">
+                                    <i class="fas fa-circle-info"></i>
+                                    <span>View Details</span>
+                                </button>
+                                <a href="https://github.com/rob2305341207" target="_blank" rel="noopener noreferrer" class="project-ext-link">
+                                    <i class="fab fa-github"></i>
+                                    <span>GitHub</span>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="section section-alt">
+            <div class="container">
+                <div class="section-header reveal fade-up">
+                    <span class="section-eyebrow">05 // ESTABLISH_CONNECTION</span>
+                    <h2 class="section-title">Let&rsquo;s <span class="gradient-text">Connect</span></h2>
+                    <p class="section-subtitle">Open for NOC &amp; DevOps roles, SQA opportunities, full-stack collaboration, and cybersecurity projects.</p>
+                </div>
+
+                <div class="contact-grid">
+                    <!-- Left: Direct Channels -->
+                    <div class="glass-card spotlight-card contact-info-card reveal from-left">
+                        <span class="card-tag"><i class="fas fa-satellite-dish"></i> DIRECT_CHANNELS</span>
+                        <h3>Initiate Communication</h3>
+                        <p class="body-copy">
+                            Prefer a direct conversation? Reach out via email, phone, or download my CV for your hiring team. I respond promptly to inquiries and collaborations.
+                        </p>
+
+                        <div class="contact-list">
+                            <div class="contact-channel">
+                                <a href="https://www.google.com/maps/place/Ashulia/@23.8975069,90.3104232,14.3z/data=!4m6!3m5!1s0x3755c25a71cf5873:0xd64e6f32619e3132!8m2!3d23.8977614!4d90.3307129!16s%2Fg%2F11bxdt4l_v?entry=ttu&g_ep=EgoyMDI2MDMzMS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" class="channel-icon" aria-label="View Location on Google Maps">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </a>
+                                <div class="channel-text">
+                                    <span class="channel-label">Location</span>
+                                    <a href="https://www.google.com/maps/place/Ashulia/@23.8975069,90.3104232,14.3z/data=!4m6!3m5!1s0x3755c25a71cf5873:0xd64e6f32619e3132!8m2!3d23.8977614!4d90.3307129!16s%2Fg%2F11bxdt4l_v?entry=ttu&g_ep=EgoyMDI2MDMzMS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">
+                                        Ashulia, Savar, Dhaka (1349)
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="contact-channel">
+                                <a href="tel:+8801608253426" class="channel-icon" aria-label="Call Khaled">
+                                    <i class="fas fa-phone"></i>
+                                </a>
+                                <div class="channel-text">
+                                    <span class="channel-label">Direct Line</span>
+                                    <a href="tel:+8801608253426">+880 1608-253426</a>
+                                </div>
+                                <button type="button" class="mini-copy-btn copy-trigger" data-copy="+880 1608-253426" data-label="Phone number" aria-label="Copy phone number">
+                                    <i class="far fa-copy"></i>
+                                </button>
+                            </div>
+
+                            <div class="contact-channel">
+                                <a href="mailto:khaledbinarob@gmail.com?subject=Let's%20connect&body=Hello%20Khaled,%20I%20want%20to%20discuss..." class="channel-icon" aria-label="Send Email">
+                                    <i class="fas fa-envelope"></i>
+                                </a>
+                                <div class="channel-text">
+                                    <span class="channel-label">Secure Email</span>
+                                    <a href="mailto:khaledbinarob@gmail.com">khaledbinarob@gmail.com</a>
+                                </div>
+                                <button type="button" class="mini-copy-btn copy-trigger" data-copy="khaledbinarob@gmail.com" data-label="Email address" aria-label="Copy email address">
+                                    <i class="far fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="contact-socials-block">
+                            <span class="channel-label">Social Profiles &amp; Resume</span>
+                            <div class="contact-bottom-row">
+                                <div class="social-links">
+                                    <a href="https://github.com/rob2305341207" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                                        <i class="fab fa-github"></i>
+                                    </a>
+                                    <a href="https://www.linkedin.com/in/khaled-bin-a-rob-2178a1277/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                                        <i class="fab fa-linkedin-in"></i>
+                                    </a>
+                                    <a href="https://x.com/EurovanN8531" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">
+                                        <i class="fab fa-x-twitter"></i>
+                                    </a>
+                                    <a href="https://www.facebook.com/fahim.muntasir.597481/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                                        <i class="fab fa-facebook-f"></i>
+                                    </a>
+                                </div>
+                                <a href="My%20CV.pdf" download="Khaled_Bin_A_Rob_CV.pdf" class="btn btn-secondary btn-sm cv-download-trigger">
+                                    <i class="fas fa-download"></i>
+                                    <span>Get CV</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Interactive Contact Form -->
+                    <div class="glass-card spotlight-card contact-form-card reveal from-right">
+                        <span class="card-tag"><i class="fas fa-paper-plane"></i> SEND_TRANSMISSION</span>
+                        <h3>Send a Direct Message</h3>
+
+                        <form id="contact-form" class="contact-form" novalidate>
+                            <input type="text" id="sender-website" name="website" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
+                            <div class="form-row">
+                                <div class="form-field">
+                                    <label for="sender-name">Your Name</label>
+                                    <input type="text" id="sender-name" name="name" placeholder="e.g. Alex Rahman" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="sender-email">Your Email</label>
+                                    <input type="email" id="sender-email" name="email" placeholder="alex@company.com" required>
+                                </div>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="sender-subject">Subject</label>
+                                <input type="text" id="sender-subject" name="subject" placeholder="Project inquiry / Job opportunity / Collaboration" required>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="sender-message">Message</label>
+                                <textarea id="sender-message" name="message" rows="5" placeholder="Tell me about your project, role, or idea..." required></textarea>
+                            </div>
+
+                            <div class="form-footer">
+                                <button type="submit" class="btn btn-primary btn-full">
+                                    <i class="fas fa-paper-plane"></i>
+                                    <span>Transmit Message</span>
+                                </button>
+                                <p class="form-note">
+                                    <i class="fas fa-lock"></i>
+                                    Delivered securely straight to Khaled&rsquo;s inbox with instant confirmation.
+                                </p>
+                            </div>
+
+                            <div class="form-feedback" id="form-feedback" role="status" aria-live="polite"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <a href="#home" class="logo">
+                    <span class="logo-bracket">&lt;</span><span class="logo-text">KHALED</span><span class="logo-accent">.ROB</span><span class="logo-bracket">/&gt;</span>
+                </a>
+                <p>&copy; <span id="current-year">2026</span> Khaled Bin A. Rob. All rights reserved.</p>
+            </div>
+
+            <div class="footer-status">
+                <span class="status-dot"></span>
+                <span>SYSTEM_STATUS: <strong>ONLINE</strong></span>
+            </div>
+
+            <div class="footer-links">
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#capabilities">Services</a>
+                <a href="#skills">Skills</a>
+                <a href="#projects">Projects</a>
+                <a href="My%20CV.pdf" download="Khaled_Bin_A_Rob_CV.pdf" class="cv-download-trigger">Download CV</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Project Details Modal -->
+    <div class="modal-backdrop" id="project-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-dialog glass-card">
+            <button type="button" class="modal-close" id="modal-close" aria-label="Close project details">
+                <i class="fas fa-times"></i>
+            </button>
+            <span class="card-tag" id="modal-category">PROJECT_SPEC</span>
+            <h3 id="modal-title" class="modal-title"></h3>
+            <p id="modal-subtitle" class="modal-subtitle"></p>
+            <p id="modal-desc" class="body-copy"></p>
+
+            <div class="modal-section">
+                <h4>Key Highlights</h4>
+                <ul id="modal-highlights" class="modal-list"></ul>
+            </div>
+
+            <div class="modal-section">
+                <h4>Technologies Used</h4>
+                <div id="modal-tech" class="project-tech"></div>
+            </div>
+
+            <div class="modal-actions">
+                <a id="modal-github" href="https://github.com/rob2305341207" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                    <i class="fab fa-github"></i>
+                    <span>View on GitHub</span>
+                </a>
+                <a href="#contact" class="btn btn-secondary modal-contact-btn">
+                    <span>Discuss Project</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- CV Preview & Download Modal -->
+    <div class="modal-backdrop" id="cv-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cv-modal-title">
+        <div class="modal-dialog cv-modal-dialog glass-card">
+            <button type="button" class="modal-close" id="cv-modal-close" aria-label="Close CV preview">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="cv-modal-header">
+                <div>
+                    <span class="card-tag"><i class="fas fa-file-pdf"></i> CURRICULUM_VITAE</span>
+                    <h3 id="cv-modal-title" class="modal-title">Khaled Bin A. Rob</h3>
+                    <p class="modal-subtitle">NOC Operations &bull; SQA Tester @ BornoSoft &bull; B.Sc. SWE @ DIU</p>
+                </div>
+                <div class="cv-modal-top-actions">
+                    <a href="My%20CV.pdf" download="Khaled_Bin_A_Rob_CV.pdf" class="btn btn-primary cv-download-trigger">
+                        <i class="fas fa-download"></i>
+                        <span>Download PDF</span>
+                    </a>
+                    <a href="My%20CV.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                        <i class="fas fa-arrow-up-right-from-square"></i>
+                        <span>Open Tab</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="cv-preview-sheet">
+                <div class="cv-sheet-grid">
+                    <div class="cv-sheet-col">
+                        <h5><i class="fas fa-briefcase"></i> Experience</h5>
+                        <div class="cv-mini-item">
+                            <strong>Software Tester (SQA) &mdash; BornoSoft</strong>
+                            <span>Feb 2026 &ndash; Present &bull; Savar, Dhaka</span>
+                            <p>Functional &amp; regression testing, defect triage, and software release quality sign-off.</p>
+                        </div>
+                        <div class="cv-mini-item">
+                            <strong>Network Operator (NOC) &mdash; Explore Online ISP</strong>
+                            <span>Dec 2019 &ndash; Jun 2023 &bull; Mohammadpur, Dhaka</span>
+                            <p>3.5+ years live ISP network monitoring, incident response, troubleshooting, and uptime reliability.</p>
+                        </div>
+
+                        <h5><i class="fas fa-graduation-cap"></i> Education</h5>
+                        <div class="cv-mini-item">
+                            <strong>B.Sc. in Software Engineering (Cyber Security Major)</strong>
+                            <span>Daffodil International University &bull; Jun 2023 &ndash; Present &bull; CGPA 3.20</span>
+                        </div>
+                        <div class="cv-mini-item">
+                            <strong>Higher Secondary Certificate (HSC &mdash; Science)</strong>
+                            <span>Haziganj Degree College &bull; May 2018 &ndash; Jun 2020 &bull; GPA 3.92</span>
+                        </div>
+                    </div>
+
+                    <div class="cv-sheet-col">
+                        <h5><i class="fas fa-code"></i> Key Projects</h5>
+                        <div class="cv-mini-item">
+                            <strong>BARTER</strong> <span>(MERN, REST API)</span>
+                            <p>Decentralized peer-to-peer skill exchange platform.</p>
+                        </div>
+                        <div class="cv-mini-item">
+                            <strong>ONUDAAN</strong> <span>(MERN, QR, Auth)</span>
+                            <p>QR-based beneficiary identity verification &amp; story tracking.</p>
+                        </div>
+                        <div class="cv-mini-item">
+                            <strong>SHOPPER</strong> <span>(Pure C, File I/O)</span>
+                            <p>Lightweight desktop retail billing &amp; accounting system.</p>
+                        </div>
+
+                        <h5><i class="fas fa-shield-halved"></i> Core Stack, Certifications &amp; Honors</h5>
+                        <p class="cv-inline-stack">Winbox, OLT Config, Cisco Packet Tracer, Wireshark, Burp Suite, Nmap, SQLmap, Nikto, Metasploit, Autopsy, OWASP Top 10, PyTorch, Pandas, Computer Vision, MERN, C, SQA.</p>
+                        <p class="cv-inline-stack"><strong>Certifications:</strong> Cybersecurity &amp; Ethical Hacking (Ostad) &bull; Intro to Hacking &amp; Bug Bounty (Ostad).</p>
+                        <p class="cv-inline-stack"><strong>Honors:</strong> Idea Poster Presentation (DIU Data Science Club) &bull; Robo Soccer (BUET Robotics Club).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spotlight Command Palette (Ctrl + K) -->
+    <div class="modal-backdrop cmd-backdrop" id="cmd-palette" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Quick command palette">
+        <div class="cmd-dialog glass-card">
+            <div class="cmd-search-bar">
+                <i class="fas fa-magnifying-glass"></i>
+                <input type="text" id="cmd-search-input" placeholder="Jump to section, download CV, switch theme, open project..." autocomplete="off" spellcheck="false">
+                <kbd>ESC</kbd>
+            </div>
+            <ul class="cmd-list" id="cmd-list" role="listbox"></ul>
+            <div class="cmd-footer">
+                <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> Navigate</span>
+                <span><kbd>Enter</kbd> Execute</span>
+                <span><kbd>Esc</kbd> Close</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll to Top with Circular SVG Progress Ring -->
+    <a href="#home" class="scroll-top" id="scroll-top" aria-label="Scroll to top">
+        <svg class="scroll-top-ring" viewBox="0 0 48 48" aria-hidden="true">
+            <circle class="scroll-ring-bg" cx="24" cy="24" r="21" />
+            <circle class="scroll-ring-fg" id="scroll-ring-fg" cx="24" cy="24" r="21" />
+        </svg>
+        <i class="fas fa-chevron-up"></i>
+    </a>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

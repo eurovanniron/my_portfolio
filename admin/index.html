@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="blue">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin Control Center — Khaled Bin A. Rob Portfolio</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23050914'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='url(%23g)' font-family='monospace' font-weight='700' font-size='26'%3EADM%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+    <!-- Ambient Backdrop -->
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- ================================================================
+         LOGIN GATE (Visible only when unauthenticated)
+         ================================================================ -->
+    <section id="auth-screen" class="auth-screen">
+        <div class="auth-card glass">
+            <div class="auth-brand">
+                <div class="auth-shield"><i class="fas fa-shield-halved"></i></div>
+                <span class="mono-badge">RESTRICTED_ACCESS // /ADMIN</span>
+                <h1>Admin Control Center</h1>
+                <p>Sign in with your administrator credentials to manage every section, media asset, theme, and visitor message live.</p>
+            </div>
+
+            <div id="auth-setup-banner" class="alert-banner hidden"></div>
+
+            <form id="login-form" class="auth-form" autocomplete="on">
+                <div class="field">
+                    <label for="login-username">Username</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="login-username" name="username" placeholder="Enter admin username" autocomplete="username" required>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="login-password">Password</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="login-password" name="password" placeholder="Enter admin password" autocomplete="current-password" required>
+                        <button type="button" class="toggle-pass-btn" id="toggle-login-pass" aria-label="Show password">
+                            <i class="far fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="login-error" class="form-error hidden" role="alert"></div>
+
+                <button type="submit" class="btn btn-primary btn-full" id="login-submit-btn">
+                    <i class="fas fa-right-to-bracket"></i>
+                    <span>Authenticate &amp; Enter</span>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <a href="/" class="back-link"><i class="fas fa-arrow-left"></i> Back to Public Portfolio</a>
+                <span class="mono-hint">HttpOnly Signed Session</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         AUTHENTICATED ADMIN DASHBOARD SHELL
+         ================================================================ -->
+    <div id="admin-app" class="admin-app hidden">
+        <!-- Mobile Backdrop -->
+        <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+        <!-- Left Sidebar -->
+        <aside id="admin-sidebar" class="sidebar">
+            <div class="sidebar-head">
+                <a href="/" class="brand-logo" target="_blank" rel="noopener noreferrer">
+                    <span class="bracket">&lt;</span><span>KHALED</span><span class="accent">.ADMIN</span><span class="bracket">/&gt;</span>
+                </a>
+                <button type="button" class="icon-btn mobile-only" id="close-sidebar-btn" aria-label="Close sidebar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="storage-pill" id="storage-pill">
+                <span class="dot"></span>
+                <span id="storage-label">Connecting...</span>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Admin sections">
+                <div class="nav-group-label">Dashboard</div>
+                <button type="button" class="side-link active" data-tab="overview">
+                    <i class="fas fa-gauge-high"></i><span>Overview</span>
+                </button>
+                <button type="button" class="side-link" data-tab="messages">
+                    <i class="fas fa-inbox"></i><span>Messages Inbox</span>
+                    <span class="unread-badge hidden" id="sidebar-unread-badge">0</span>
+                </button>
+
+                <div class="nav-group-label">Content A &ndash; Z</div>
+                <button type="button" class="side-link" data-tab="site">
+                    <i class="fas fa-sliders"></i><span>Site, Theme &amp; Sections</span>
+                </button>
+                <button type="button" class="side-link" data-tab="hero">
+                    <i class="fas fa-rocket"></i><span>Hero, Terminal &amp; Stats</span>
+                </button>
+                <button type="button" class="side-link" data-tab="media">
+                    <i class="fas fa-cloud-arrow-up"></i><span>Photo &amp; CV Upload</span>
+                </button>
+                <button type="button" class="side-link" data-tab="about">
+                    <i class="fas fa-user-tie"></i><span>About &amp; Timeline</span>
+                </button>
+                <button type="button" class="side-link" data-tab="capabilities">
+                    <i class="fas fa-layer-group"></i><span>Services / Capabilities</span>
+                </button>
+                <button type="button" class="side-link" data-tab="skills">
+                    <i class="fas fa-microchip"></i><span>Skills, Languages &amp; Certs</span>
+                </button>
+                <button type="button" class="side-link" data-tab="projects">
+                    <i class="fas fa-folder-open"></i><span>Projects Repository</span>
+                </button>
+                <button type="button" class="side-link" data-tab="contact">
+                    <i class="fas fa-address-book"></i><span>Contact &amp; Socials</span>
+                </button>
+
+                <div class="nav-group-label">System</div>
+                <button type="button" class="side-link" data-tab="security">
+                    <i class="fas fa-key"></i><span>Security &amp; Backup</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-foot">
+                <div class="admin-user-chip">
+                    <div class="user-avatar-mini"><i class="fas fa-user-shield"></i></div>
+                    <div>
+                        <strong id="sidebar-username">admin</strong>
+                        <span>Authenticated Admin</span>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm btn-full" id="logout-btn">
+                    <i class="fas fa-right-from-bracket"></i>
+                    <span>Sign Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="workspace">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="icon-btn mobile-only" id="open-sidebar-btn" aria-label="Open menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div>
+                        <h2 id="topbar-title">Overview</h2>
+                        <span id="save-state-badge" class="save-state synced">
+                            <i class="fas fa-circle-check"></i> All changes synced
+                        </span>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+                        <i class="fas fa-arrow-up-right-from-square"></i>
+                        <span>Live Site</span>
+                    </a>
+                    <button type="button" class="btn btn-primary btn-sm" id="global-save-btn">
+                        <i class="fas fa-floppy-disk"></i>
+                        <span>Save &amp; Publish</span>
+                    </button>
+                </div>
+            </header>
+
+            <div id="storage-warning-banner" class="workspace-alert hidden"></div>
+
+            <!-- Dynamic Tab Panels -->
+            <main class="content-area">
+                <!-- TAB 1: OVERVIEW -->
+                <section class="tab-panel active" id="tab-overview">
+                    <div class="kpi-grid" id="overview-kpis"></div>
+
+                    <div class="two-col-panel">
+                        <div class="panel-card glass">
+                            <div class="panel-head">
+                                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                            </div>
+                            <div class="quick-actions-grid">
+                                <button type="button" class="quick-tile" data-jump="media">
+                                    <i class="fas fa-camera"></i>
+                                    <strong>Update Photo / CV</strong>
+                                    <span>Replace portrait or PDF resume</span>
+                                </button>
+                                <button type="button" class="quick-tile" data-jump="projects">
+                                    <i class="fas fa-plus-circle"></i>
+                                    <strong>Manage Projects</strong>
+                                    <span>Add, edit, or reorder builds</span>
+                                </button>
+                                <button type="button" class="quick-tile" data-jump="site">
+                                    <i class="fas fa-palette"></i>
+                                    <strong>Theme &amp; Sections</strong>
+                                    <span>Switch Red / Green / Blue default</span>
+                                </button>
+                                <button type="button" class="quick-tile" data-jump="messages">
+                                    <i class="fas fa-envelope-open-text"></i>
+                                    <strong>Check Inbox</strong>
+                                    <span>Read visitor contact inquiries</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="panel-card glass">
+                            <div class="panel-head">
+                                <h3><i class="fas fa-inbox"></i> Latest Messages</h3>
+                                <button type="button" class="link-btn" data-jump="messages">Open Inbox &rarr;</button>
+                            </div>
+                            <div id="overview-recent-messages" class="mini-msg-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: MESSAGES INBOX -->
+                <section class="tab-panel" id="tab-messages">
+                    <div class="panel-card glass">
+                        <div class="panel-head wrap">
+                            <div>
+                                <h3><i class="fas fa-inbox"></i> Visitor Contact Inbox</h3>
+                                <p class="sub">Messages sent through your portfolio contact form arrive here instantly.</p>
+                            </div>
+                            <div class="btn-row">
+                                <div class="seg-control">
+                                    <button type="button" class="seg-btn active" data-msg-filter="all">All</button>
+                                    <button type="button" class="seg-btn" data-msg-filter="unread">Unread</button>
+                                </div>
+                                <button type="button" class="btn btn-ghost btn-sm" id="refresh-msgs-btn"><i class="fas fa-rotate"></i> Refresh</button>
+                                <button type="button" class="btn btn-ghost btn-sm" id="mark-all-read-btn"><i class="fas fa-check-double"></i> Mark All Read</button>
+                            </div>
+                        </div>
+                        <div id="messages-list" class="messages-list"></div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: SITE, THEME & SECTIONS -->
+                <section class="tab-panel" id="tab-site">
+                    <div class="two-col-panel">
+                        <div class="panel-card glass">
+                            <div class="panel-head">
+                                <h3><i class="fas fa-globe"></i> Site Identity &amp; SEO</h3>
+                            </div>
+                            <div class="form-stack">
+                                <div class="field-row">
+                                    <div class="field">
+                                        <label for="meta-logoPrimary">Logo Primary Text</label>
+                                        <input type="text" id="meta-logoPrimary" data-bind="meta.logoPrimary">
+                                    </div>
+                                    <div class="field">
+                                        <label for="meta-logoAccent">Logo Accent Text</label>
+                                        <input type="text" id="meta-logoAccent" data-bind="meta.logoAccent">
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label for="meta-siteTitle">Browser Page Title</label>
+                                    <input type="text" id="meta-siteTitle" data-bind="meta.siteTitle">
+                                </div>
+                                <div class="field">
+                                    <label for="meta-metaDescription">SEO Meta Description</label>
+                                    <textarea id="meta-metaDescription" rows="3" data-bind="meta.metaDescription"></textarea>
+                                </div>
+                                <div class="field-row">
+                                    <div class="field">
+                                        <label for="meta-footerCopyright">Footer Copyright Text</label>
+                                        <input type="text" id="meta-footerCopyright" data-bind="meta.footerCopyright">
+                                    </div>
+                                    <div class="field">
+                                        <label for="meta-footerStatusText">System Status Label</label>
+                                        <input type="text" id="meta-footerStatusText" data-bind="meta.footerStatusText">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel-card glass">
+                            <div class="panel-head">
+                                <h3><i class="fas fa-palette"></i> Default Portfolio Color Theme</h3>
+                            </div>
+                            <p class="sub mb-16">Choose the default theme visitors see first (Red, Green, or Blue).</p>
+                            <div class="theme-picker-grid" id="admin-theme-picker">
+                                <button type="button" class="theme-choice" data-pick-theme="red">
+                                    <span class="swatch swatch-red"></span>
+                                    <strong>Crimson Red</strong>
+                                    <small>Tactical Red &amp; Rose</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="green">
+                                    <span class="swatch swatch-green"></span>
+                                    <strong>Emerald Green</strong>
+                                    <small>Cyber Emerald &amp; Mint</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="blue">
+                                    <span class="swatch swatch-blue"></span>
+                                    <strong>Sapphire Blue</strong>
+                                    <small>Midnight Cobalt &amp; Sky</small>
+                                </button>
+                            </div>
+
+                            <div class="divider"></div>
+                            <div class="panel-head">
+                                <h3><i class="fas fa-eye"></i> Section Visibility Controls</h3>
+                            </div>
+                            <p class="sub mb-16">Toggle any section on or off across your live portfolio.</p>
+                            <div class="toggles-grid" id="section-toggles-grid"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: HERO, TERMINAL & STATS -->
+                <section class="tab-panel" id="tab-hero">
+                    <div class="panel-card glass">
+                        <div class="panel-head">
+                            <h3><i class="fas fa-rocket"></i> Hero Content &amp; 3D Portrait Badges</h3>
+                        </div>
+                        <div class="form-stack">
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="hero-statusText">Live Status Pill</label>
+                                    <input type="text" id="hero-statusText" data-bind="hero.statusText">
+                                </div>
+                                <div class="field">
+                                    <label for="hero-locationTag">Portrait Location Tag</label>
+                                    <input type="text" id="hero-locationTag" data-bind="hero.locationTag">
+                                </div>
+                            </div>
+                            <div class="field-row cols-3">
+                                <div class="field">
+                                    <label for="hero-greeting">Greeting</label>
+                                    <input type="text" id="hero-greeting" data-bind="hero.greeting">
+                                </div>
+                                <div class="field">
+                                    <label for="hero-namePlain">First Name (White)</label>
+                                    <input type="text" id="hero-namePlain" data-bind="hero.namePlain">
+                                </div>
+                                <div class="field">
+                                    <label for="hero-nameGradient">Highlight Name (Gradient)</label>
+                                    <input type="text" id="hero-nameGradient" data-bind="hero.nameGradient">
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="hero-description">Hero Summary Description</label>
+                                <textarea id="hero-description" rows="3" data-bind="hero.description"></textarea>
+                            </div>
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="hero-badgeTopTitle">3D Top Badge Title</label>
+                                    <input type="text" id="hero-badgeTopTitle" data-bind="hero.badgeTopTitle">
+                                </div>
+                                <div class="field">
+                                    <label for="hero-badgeTopSub">3D Top Badge Subtitle</label>
+                                    <input type="text" id="hero-badgeTopSub" data-bind="hero.badgeTopSub">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="hero-badgeBottomTitle">3D Bottom Badge Title</label>
+                                    <input type="text" id="hero-badgeBottomTitle" data-bind="hero.badgeBottomTitle">
+                                </div>
+                                <div class="field">
+                                    <label for="hero-badgeBottomSub">3D Bottom Badge Subtitle</label>
+                                    <input type="text" id="hero-badgeBottomSub" data-bind="hero.badgeBottomSub">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="two-col-panel">
+                        <div class="panel-card glass">
+                            <div class="panel-head">
+                                <h3><i class="fas fa-terminal"></i> Typing Roles &amp; Terminal Boot</h3>
+                            </div>
+                            <div class="form-stack">
+                                <div class="field">
+                                    <label for="hero-terminalHost">Terminal Header Prompt</label>
+                                    <input type="text" id="hero-terminalHost" data-bind="hero.terminalHost">
+                                </div>
+                                <div class="field">
+                                    <label for="hero-terminalBootLine1">Boot [OK] Line 1</label>
+                                    <input type="text" id="hero-terminalBootLine1" data-bind="hero.terminalBootLine1">
+                                </div>
+                                <div class="field">
+                                    <label for="hero-terminalBootLine2">Boot [OK] Line 2</label>
+                                    <input type="text" id="hero-terminalBootLine2" data-bind="hero.terminalBootLine2">
+                                </div>
+                                <div class="field">
+                                    <label>Typing Role Rotation</label>
+                                    <div id="hero-roles-editor" class="tags-editor"></div>
+                                    <div class="inline-add">
+                                        <input type="text" id="add-role-input" placeholder="Add a typing role and click +">
+                                        <button type="button" class="btn btn-secondary btn-sm" id="add-role-btn"><i class="fas fa-plus"></i> Add</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel-card glass">
+                            <div class="panel-head">
+                                <h3><i class="fas fa-chart-simple"></i> Quick Stats Strip</h3>
+                                <button type="button" class="btn btn-secondary btn-sm" id="add-stat-btn"><i class="fas fa-plus"></i> Add Stat</button>
+                            </div>
+                            <div id="hero-stats-editor" class="repeater-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 5: MEDIA & CV UPLOAD -->
+                <section class="tab-panel" id="tab-media">
+                    <div class="two-col-panel">
+                        <!-- Profile Photo Upload -->
+                        <div class="panel-card glass">
+                            <div class="panel-head">
+                                <h3><i class="fas fa-image"></i> 3D Profile Portrait</h3>
+                                <button type="button" class="btn btn-ghost btn-sm" id="reset-avatar-btn">Reset Default</button>
+                            </div>
+                            <div class="media-preview-box">
+                                <img id="admin-avatar-preview" src="/profile.jpg" alt="Current Profile Preview">
+                                <div class="media-meta">
+                                    <strong id="avatar-url-label">profile.jpg</strong>
+                                    <span id="avatar-updated-label">Default portrait active</span>
+                                </div>
+                            </div>
+
+                            <label class="dropzone" for="avatar-file-input" id="avatar-dropzone">
+                                <input type="file" id="avatar-file-input" accept="image/jpeg,image/png,image/webp" hidden>
+                                <i class="fas fa-cloud-arrow-up"></i>
+                                <strong>Click or drop a new profile photo</strong>
+                                <span>JPG, PNG, or WebP &bull; Max 2.5 MB</span>
+                            </label>
+                            <div class="upload-status" id="avatar-upload-status"></div>
+                        </div>
+
+                        <!-- CV PDF Upload -->
+                        <div class="panel-card glass">
+                            <div class="panel-head">
+                                <h3><i class="fas fa-file-pdf"></i> Downloadable Resume / CV</h3>
+                                <button type="button" class="btn btn-ghost btn-sm" id="reset-cv-btn">Reset Default</button>
+                            </div>
+                            <div class="media-preview-box cv-box">
+                                <div class="cv-icon-big"><i class="fas fa-file-pdf"></i></div>
+                                <div class="media-meta">
+                                    <strong id="cv-url-label">My CV.pdf</strong>
+                                    <span id="cv-updated-label">Default PDF active</span>
+                                    <a id="admin-cv-open-link" href="/My%20CV.pdf" target="_blank" rel="noopener noreferrer" class="link-btn">Open Current PDF &nearr;</a>
+                                </div>
+                            </div>
+
+                            <div class="field mb-14">
+                                <label for="media-cvDownloadName">Public Download Filename</label>
+                                <input type="text" id="media-cvDownloadName" data-bind="media.cvDownloadName" placeholder="Khaled_Bin_A_Rob_CV.pdf">
+                            </div>
+
+                            <label class="dropzone" for="cv-file-input" id="cv-dropzone">
+                                <input type="file" id="cv-file-input" accept="application/pdf" hidden>
+                                <i class="fas fa-file-arrow-up"></i>
+                                <strong>Click or drop a new CV PDF</strong>
+                                <span>PDF only &bull; Max 3.2 MB</span>
+                            </label>
+                            <div class="upload-status" id="cv-upload-status"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 6: ABOUT & TIMELINE -->
+                <section class="tab-panel" id="tab-about">
+                    <div class="panel-card glass">
+                        <div class="panel-head">
+                            <h3><i class="fas fa-id-card"></i> Identity Profile &amp; Bio</h3>
+                        </div>
+                        <div class="form-stack">
+                            <div class="field-row cols-3">
+                                <div class="field">
+                                    <label for="about-eyebrow">Section Eyebrow</label>
+                                    <input type="text" id="about-eyebrow" data-bind="about.eyebrow">
+                                </div>
+                                <div class="field">
+                                    <label for="about-titlePlain">Title Plain</label>
+                                    <input type="text" id="about-titlePlain" data-bind="about.titlePlain">
+                                </div>
+                                <div class="field">
+                                    <label for="about-titleGradient">Title Highlight</label>
+                                    <input type="text" id="about-titleGradient" data-bind="about.titleGradient">
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="about-subtitle">Section Subtitle</label>
+                                <input type="text" id="about-subtitle" data-bind="about.subtitle">
+                            </div>
+                            <div class="field">
+                                <label for="about-headline">Identity Card Headline</label>
+                                <input type="text" id="about-headline" data-bind="about.headline">
+                            </div>
+                            <div class="field">
+                                <label for="about-bioParagraph1">Bio Paragraph 1</label>
+                                <textarea id="about-bioParagraph1" rows="3" data-bind="about.bioParagraph1"></textarea>
+                            </div>
+                            <div class="field">
+                                <label for="about-bioParagraph2">Bio Paragraph 2</label>
+                                <textarea id="about-bioParagraph2" rows="2" data-bind="about.bioParagraph2"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+                        <div class="panel-head">
+                            <h3><i class="fas fa-list-ul"></i> Quick Profile Metadata Rows</h3>
+                            <button type="button" class="btn btn-secondary btn-sm" id="add-meta-row-btn"><i class="fas fa-plus"></i> Add Row</button>
+                        </div>
+                        <div id="about-meta-editor" class="repeater-list"></div>
+                    </div>
+
+                    <div class="panel-card glass">
+                        <div class="panel-head">
+                            <h3><i class="fas fa-code-branch"></i> Work Experience &amp; Education Timeline</h3>
+                            <button type="button" class="btn btn-secondary btn-sm" id="add-timeline-btn"><i class="fas fa-plus"></i> Add Entry</button>
+                        </div>
+                        <div id="timeline-editor" class="repeater-list"></div>
+                    </div>
+                </section>
+
+                <!-- TAB 7: SERVICES / CAPABILITIES -->
+                <section class="tab-panel" id="tab-capabilities">
+                    <div class="panel-card glass">
+                        <div class="panel-head">
+                            <h3><i class="fas fa-layer-group"></i> Services / What I Bring</h3>
+                            <button type="button" class="btn btn-secondary btn-sm" id="add-capability-btn"><i class="fas fa-plus"></i> Add Service</button>
+                        </div>
+                        <div class="form-stack mb-20">
+                            <div class="field-row cols-3">
+                                <div class="field">
+                                    <label for="cap-eyebrow">Eyebrow</label>
+                                    <input type="text" id="cap-eyebrow" data-bind="capabilities.eyebrow">
+                                </div>
+                                <div class="field">
+                                    <label for="cap-titlePlain">Title Plain</label>
+                                    <input type="text" id="cap-titlePlain" data-bind="capabilities.titlePlain">
+                                </div>
+                                <div class="field">
+                                    <label for="cap-titleGradient">Title Highlight</label>
+                                    <input type="text" id="cap-titleGradient" data-bind="capabilities.titleGradient">
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="cap-subtitle">Section Subtitle</label>
+                                <input type="text" id="cap-subtitle" data-bind="capabilities.subtitle">
+                            </div>
+                        </div>
+                        <div id="capabilities-editor" class="repeater-list"></div>
+                    </div>
+                </section>
+
+                <!-- TAB 8: SKILLS, LANGUAGES & CERTIFICATIONS -->
+                <section class="tab-panel" id="tab-skills">
+                    <div class="panel-card glass">
+                        <div class="panel-head">
+                            <h3><i class="fas fa-microchip"></i> Core Technical Stack Chips</h3>
+                        </div>
+                        <div id="core-stack-editor" class="tags-editor"></div>
+                        <div class="inline-add mt-12">
+                            <input type="text" id="add-skill-input" placeholder="e.g. Docker, Kali Linux, Python — press Enter or click Add">
+                            <button type="button" class="btn btn-secondary btn-sm" id="add-skill-btn"><i class="fas fa-plus"></i> Add Skill</button>
+                        </div>
+                    </div>
+
+                    <div class="panel-card glass">
+                        <div class="panel-head">
+                            <h3><i class="fas fa-shield-virus"></i> Specializations &amp; Research</h3>
+                            <button type="button" class="btn btn-secondary btn-sm" id="add-spec-btn"><i class="fas fa-plus"></i> Add Track</button>
+                        </div>
+                        <div id="specializations-editor" class="repeater-list"></div>
+                    </div>
+
+                    <div class="panel-card glass">
+                        <div class="panel-head">
+                            <h3><i class="fas fa-globe"></i> Language Protocols (Radial SVG Gauges)</h3>
+                            <button type="button" class="btn btn-secondary btn-sm" id="add-language-btn"><i class="fas fa-plus"></i> Add Language</button>
+                        </div>
+                        <div id="languages-editor" class="repeater-list"></div>
+                    </div>
+
+                    <div class="panel-card glass">
+                        <div class="panel-head">
+                            <h3><i class="fas fa-award"></i> Certifications &amp; Achievements</h3>
+                            <button type="button" class="btn btn-secondary btn-sm" id="add-cert-btn"><i class="fas fa-plus"></i> Add Item</button>
+                        </div>
+                        <div id="certifications-editor" class="repeater-list"></div>
+                    </div>
+                </section>
+
+                <!-- TAB 9: PROJECTS REPOSITORY -->
+                <section class="tab-panel" id="tab-projects">
+                    <div class="panel-card glass">
+                        <div class="panel-head">
+                            <div>
+                                <h3><i class="fas fa-folder-open"></i> Projects Repository</h3>
+                                <p class="sub">Control every project card, category filter, live link, tech stack, and detail modal.</p>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" id="add-project-btn"><i class="fas fa-plus"></i> Add Project</button>
+                        </div>
+                        <div id="projects-editor" class="repeater-list"></div>
+                    </div>
+                </section>
+
+                <!-- TAB 10: CONTACT & SOCIALS -->
+                <section class="tab-panel" id="tab-contact">
+                    <div class="two-col-panel">
+                        <div class="panel-card glass">
+                            <div class="panel-head">
+                                <h3><i class="fas fa-address-card"></i> Direct Contact Details</h3>
+                            </div>
+                            <div class="form-stack">
+                                <div class="field">
+                                    <label for="contact-email">Public Email</label>
+                                    <input type="email" id="contact-email" data-bind="contact.email">
+                                </div>
+                                <div class="field">
+                                    <label for="contact-phone">Direct Phone</label>
+                                    <input type="text" id="contact-phone" data-bind="contact.phone">
+                                </div>
+                                <div class="field">
+                                    <label for="contact-location">Location Label</label>
+                                    <input type="text" id="contact-location" data-bind="contact.location">
+                                </div>
+                                <div class="field">
+                                    <label for="contact-locationMapUrl">Google Maps URL</label>
+                                    <input type="url" id="contact-locationMapUrl" data-bind="contact.locationMapUrl">
+                                </div>
+                                <div class="field">
+                                    <label for="contact-heading">Contact Card Heading</label>
+                                    <input type="text" id="contact-heading" data-bind="contact.heading">
+                                </div>
+                                <div class="field">
+                                    <label for="contact-intro">Contact Intro Paragraph</label>
+                                    <textarea id="contact-intro" rows="3" data-bind="contact.intro"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel-card glass">
+                            <div class="panel-head">
+                                <h3><i class="fas fa-share-nodes"></i> Social Profiles</h3>
+                                <button type="button" class="btn btn-secondary btn-sm" id="add-social-btn"><i class="fas fa-plus"></i> Add Social</button>
+                            </div>
+                            <div id="socials-editor" class="repeater-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 11: SECURITY & BACKUP -->
+                <section class="tab-panel" id="tab-security">
+                    <div class="two-col-panel">
+                        <div class="panel-card glass">
+                            <div class="panel-head">
+                                <h3><i class="fas fa-key"></i> Update Admin Credentials</h3>
+                            </div>
+                            <p class="sub mb-16">Passwords are salted &amp; hashed server-side using <code>scrypt</code>. Updating revokes all prior sessions.</p>
+                            <form id="password-form" class="form-stack">
+                                <div class="field">
+                                    <label for="sec-new-username">Admin Username</label>
+                                    <input type="text" id="sec-new-username" required minlength="3" maxlength="40">
+                                </div>
+                                <div class="field">
+                                    <label for="sec-current-password">Current Password</label>
+                                    <input type="password" id="sec-current-password" required autocomplete="current-password">
+                                </div>
+                                <div class="field">
+                                    <label for="sec-new-password">New Password (min 8 chars)</label>
+                                    <input type="password" id="sec-new-password" required minlength="8" autocomplete="new-password">
+                                </div>
+                                <div class="field">
+                                    <label for="sec-confirm-password">Confirm New Password</label>
+                                    <input type="password" id="sec-confirm-password" required minlength="8" autocomplete="new-password">
+                                </div>
+                                <div id="password-feedback" class="form-msg hidden"></div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-shield-halved"></i>
+                                    <span>Update Credentials</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="panel-card glass">
+                            <div class="panel-head">
+                                <h3><i class="fas fa-database"></i> Backup, Restore &amp; Reset</h3>
+                            </div>
+                            <p class="sub mb-16">Export a full JSON snapshot of your A-Z portfolio configuration or restore from a saved backup.</p>
+
+                            <div class="backup-actions">
+                                <button type="button" class="btn btn-secondary btn-full" id="export-json-btn">
+                                    <i class="fas fa-download"></i>
+                                    <span>Export Portfolio Backup (.json)</span>
+                                </button>
+
+                                <label class="btn btn-ghost btn-full" for="import-json-input">
+                                    <input type="file" id="import-json-input" accept="application/json,.json" hidden>
+                                    <i class="fas fa-upload"></i>
+                                    <span>Import &amp; Restore Backup (.json)</span>
+                                </label>
+                            </div>
+
+                            <div class="divider"></div>
+                            <div class="danger-zone">
+                                <h4><i class="fas fa-triangle-exclamation"></i> Danger Zone</h4>
+                                <p>Reset all portfolio text, skills, timeline, projects, and settings back to factory defaults.</p>
+                                <button type="button" class="btn btn-danger btn-sm" id="reset-defaults-btn">
+                                    <i class="fas fa-rotate-left"></i>
+                                    <span>Reset Portfolio to Defaults</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script src="/admin/admin.js"></script>
+</body>
+</html>
