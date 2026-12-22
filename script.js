@@ -266,7 +266,53 @@
         if (!ctx) return 'unavailable';
         canvasMode = canvasMode === 'network' ? 'matrix' : 'network';
         ctx.clearRect(0, 0, width, height);
+        if (canvasMode === 'matrix') {
+            const cols = Math.max(1, Math.floor(width / matrixFontSize));
+            const maxRows = Math.max(1, Math.floor(height / matrixFontSize));
+            matrixDrops = Array.from({ length: cols }, () => Math.floor(Math.random() * maxRows));
+            lastMatrixTick = 0;
+            drawMatrix(performance.now());
+        } else {
+            drawNetwork();
+        }
         return canvasMode;
+    }
+
+    let modeToastEl = null;
+    let modeToastTimer = null;
+
+    function showModeToast(mode) {
+        if (!toastContainer) return;
+        if (modeToastTimer) clearTimeout(modeToastTimer);
+        if (!modeToastEl || !modeToastEl.isConnected) {
+            modeToastEl = document.createElement('div');
+            modeToastEl.className = 'toast';
+            toastContainer.appendChild(modeToastEl);
+        } else {
+            modeToastEl.classList.remove('fade-out');
+        }
+        const label = mode === 'matrix' ? 'Matrix Mode Active' : 'Network Topology Active';
+        modeToastEl.innerHTML = `<i class="fas ${mode === 'matrix' ? 'fa-code' : 'fa-diagram-project'}"></i><span>${label}</span>`;
+        modeToastTimer = setTimeout(() => {
+            if (!modeToastEl) return;
+            modeToastEl.classList.add('fade-out');
+            setTimeout(() => {
+                modeToastEl?.remove();
+                modeToastEl = null;
+            }, 240);
+        }, 1400);
+    }
+
+    // Toggle Matrix <-> Network Topology on any click across the site
+    if (canvas && ctx && !prefersReducedMotion) {
+        document.addEventListener('click', (e) => {
+            if (window.getSelection && window.getSelection().toString().length > 0) return;
+            if (e.target.closest('input, textarea, select, [data-cmd="matrix"], .modal-backdrop.open')) return;
+            const nextMode = toggleMatrixMode();
+            if (nextMode !== 'unavailable') {
+                showModeToast(nextMode);
+            }
+        });
     }
 
     // Boot theme cleanly from <head> pre-resolved attribute before API hydrates
