@@ -1602,9 +1602,8 @@
             }
 
             if (Array.isArray(h.stats) && statsStrip) {
-                statsStrip.style.gridTemplateColumns = h.stats.map(() => '1fr').join(' auto ');
-                statsStrip.innerHTML = h.stats.map((st, idx) => `
-                    ${idx > 0 ? '<div class="stat-divider" aria-hidden="true"></div>' : ''}
+                statsStrip.style.removeProperty('grid-template-columns');
+                statsStrip.innerHTML = h.stats.map((st) => `
                     <div class="stat-item">
                         <span class="stat-value" data-target="${escapeHtml(st.value)}" data-suffix="${escapeHtml(st.suffix || '')}" data-decimals="${escapeHtml(st.decimals || 0)}">${Number(st.value).toFixed(Number(st.decimals || 0))}${escapeHtml(st.suffix || '')}</span>
                         <span class="stat-label">${escapeHtml(st.label)}</span>

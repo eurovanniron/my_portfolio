@@ -1280,10 +1280,10 @@ textarea {
     color: var(--text-muted);
 }
 
-/* Quick Stats Strip */
+/* Quick Stats Strip — Fluid across Desktop, Tablet & Mobile */
 .stats-strip {
-    margin-top: 52px;
-    padding: 24px 32px;
+    margin-top: clamp(32px, 5vw, 52px);
+    padding: clamp(14px, 2.4vw, 24px) clamp(14px, 3vw, 28px);
     border-radius: var(--radius-lg);
     background: var(--bg-card);
     backdrop-filter: blur(18px);
@@ -1291,21 +1291,43 @@ textarea {
     border: 1px solid var(--border-subtle);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), var(--shadow-card);
     display: grid;
-    grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
-    align-items: center;
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    align-items: stretch;
+    gap: 14px;
 }
 
 .stat-item {
     text-align: center;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    position: relative;
+    transition: background var(--transition), border-color var(--transition);
+}
+
+@media (min-width: 881px) {
+    .stat-item:not(:first-child)::before {
+        content: '';
+        position: absolute;
+        left: -7px;
+        top: 18%;
+        bottom: 18%;
+        width: 1px;
+        background: var(--border-subtle);
+    }
 }
 
 .stat-value {
     display: block;
     font-family: var(--font-display);
-    font-size: 2rem;
+    font-size: clamp(1.55rem, 2.8vw, 2.1rem);
     font-weight: 700;
-    line-height: 1.15;
+    line-height: 1.12;
     background: var(--gradient-text);
     -webkit-background-clip: text;
     background-clip: text;
@@ -1313,15 +1335,11 @@ textarea {
 }
 
 .stat-label {
-    font-size: 0.82rem;
+    font-size: clamp(0.74rem, 1.1vw, 0.84rem);
     color: var(--text-muted);
     font-family: var(--font-mono);
-}
-
-.stat-divider {
-    width: 1px;
-    height: 40px;
-    background: var(--border-subtle);
+    line-height: 1.35;
+    overflow-wrap: break-word;
 }
 
 /* ==========================================================================
@@ -1680,7 +1698,7 @@ textarea {
    ========================================================================== */
 .capabilities-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 24px;
 }
 
@@ -1898,7 +1916,7 @@ textarea {
 /* Language Protocols: Radial SVG Proficiency Ring Cards */
 .language-cards-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
     gap: 18px;
 }
 
@@ -2132,7 +2150,7 @@ textarea {
 
 .projects-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 28px;
 }
 
@@ -3053,30 +3071,18 @@ textarea {
 @media (max-width: 1080px) {
     .hero-grid {
         grid-template-columns: minmax(0, 1fr);
-        gap: 44px;
+        gap: 40px;
     }
 
     .hero-visual { order: -1; }
 
     .portrait-perspective {
-        width: min(100%, 350px);
-    }
-
-    .capabilities-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .language-cards-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: min(100%, 340px);
     }
 
     .about-grid,
     .contact-grid {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    .projects-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -3117,14 +3123,23 @@ textarea {
     .cmd-trigger-btn kbd { display: none; }
 
     .stats-strip {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 22px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 14px;
     }
 
-    .stat-divider { display: none; }
+    .stat-item {
+        background: rgba(var(--rgb-base), 0.48);
+        border: 1px solid var(--border-subtle);
+        padding: 14px 10px;
+    }
+
+    .stat-item:last-child:nth-child(odd) {
+        grid-column: span 2;
+    }
 
     .skills-bento {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .panel-span-2 {
@@ -3133,7 +3148,7 @@ textarea {
 
     .awards-grid,
     .cv-sheet-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -3146,7 +3161,40 @@ textarea {
 
     .nav-actions { gap: 6px; }
 
-    .hero { padding-top: calc(var(--nav-height) + 24px); }
+    .hero {
+        min-height: auto;
+        padding-top: calc(var(--nav-height) + 22px);
+        padding-bottom: 44px;
+    }
+
+    .hero-title {
+        font-size: clamp(1.85rem, 8vw, 2.5rem);
+    }
+
+    .status-pill {
+        font-size: 0.68rem;
+        padding: 6px 12px;
+        max-width: 100%;
+    }
+
+    .terminal-body {
+        font-size: 0.75rem;
+        padding: 11px 12px;
+    }
+
+    .terminal-input-row {
+        padding: 9px 12px;
+        font-size: 0.78rem;
+    }
+
+    .terminal-input {
+        font-size: 16px;
+    }
+
+    .terminal-chips {
+        padding: 9px 10px;
+        gap: 6px;
+    }
 
     .theme-switcher {
         padding: 4px 7px;
@@ -3175,7 +3223,7 @@ textarea {
     }
 
     .portrait-perspective {
-        width: min(100%, 296px);
+        width: min(100%, 290px);
     }
 
     .portrait-3d-stage {
@@ -3185,6 +3233,7 @@ textarea {
     .floating-badge {
         padding: 7px 10px;
         gap: 8px;
+        max-width: 62%;
     }
 
     .floating-badge i {
@@ -3193,8 +3242,8 @@ textarea {
         font-size: 0.78rem;
     }
 
-    .floating-badge strong { font-size: 0.78rem; }
-    .floating-badge span { font-size: 0.64rem; }
+    .floating-badge strong { font-size: 0.76rem; }
+    .floating-badge span { font-size: 0.62rem; }
 
     .badge-top {
         top: 10px;
@@ -3208,14 +3257,49 @@ textarea {
         transform: translateZ(34px);
     }
 
+    .hero-bottom-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .inline-copy-link {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .quick-contact-pills {
+        flex-direction: column;
+    }
+
+    .pill-action {
+        width: 100%;
+        justify-content: space-between;
+        overflow-wrap: anywhere;
+    }
+
+    .timeline-list {
+        padding-left: 18px;
+    }
+
+    .timeline-marker {
+        left: -18px;
+    }
+
     .language-cards-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+        gap: 10px;
+    }
+
+    .lang-card {
+        padding: 16px 12px;
+        gap: 10px;
     }
 
     .lang-card:last-child:nth-child(odd) {
         grid-column: span 2;
-        max-width: 240px;
+        max-width: 220px;
         justify-self: center;
         width: 100%;
     }
@@ -3232,7 +3316,12 @@ textarea {
     .contact-info-card,
     .contact-form-card,
     .modal-dialog {
-        padding: 24px 20px;
+        padding: 22px 16px;
+    }
+
+    .form-field input,
+    .form-field textarea {
+        font-size: 16px;
     }
 
     .hero-actions {
@@ -3246,14 +3335,62 @@ textarea {
         gap: 4px;
     }
 
-    .meta-val { text-align: left; }
+    .meta-val {
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    .contact-bottom-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .modal-backdrop {
+        padding: 12px;
+    }
+
+    .cv-modal-header {
+        padding-right: 36px;
+    }
+
+    .modal-actions {
+        flex-direction: column;
+    }
+
+    .modal-actions .btn {
+        width: 100%;
+    }
 
     .footer-inner {
         flex-direction: column;
         align-items: flex-start;
     }
 
+    .scroll-top {
+        right: 16px;
+        bottom: 16px;
+        width: 44px;
+        height: 44px;
+    }
+
+    .scroll-top-ring {
+        width: 44px;
+        height: 44px;
+    }
+
     .cursor-glow { display: none; }
+}
+
+@media (max-width: 380px) {
+    .lang-ring-wrap,
+    .lang-ring {
+        width: 74px;
+        height: 74px;
+    }
+
+    .ring-cefr { font-size: 0.98rem; }
+    .stat-value { font-size: 1.4rem; }
+    .stat-label { font-size: 0.7rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
