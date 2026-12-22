@@ -65,10 +65,12 @@
     function markDirty(dirty = true) {
         isDirty = dirty;
         const badge = $('save-state-badge');
+        const mobileBar = $('mobile-save-bar');
+        if (mobileBar) mobileBar.classList.toggle('visible', dirty);
         if (!badge) return;
         if (dirty) {
             badge.className = 'save-state dirty';
-            badge.innerHTML = '<i class="fas fa-circle-dot"></i> Unsaved changes (Ctrl+S to publish)';
+            badge.innerHTML = '<i class="fas fa-circle-dot"></i> Unsaved changes';
         } else {
             badge.className = 'save-state synced';
             badge.innerHTML = '<i class="fas fa-circle-check"></i> All changes synced live';
@@ -264,8 +266,15 @@
     async function savePortfolioLive() {
         if (!portfolioData) return;
         const btn = $('global-save-btn');
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Saving...</span>';
+        const mBtn = $('mobile-save-btn');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Saving...</span>';
+        }
+        if (mBtn) {
+            mBtn.disabled = true;
+            mBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Saving...</span>';
+        }
         try {
             const res = await apiFetch('/api/portfolio', {
                 method: 'PUT',
@@ -280,12 +289,19 @@
         } catch (err) {
             showToast(err.message, true);
         } finally {
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-floppy-disk"></i><span>Save &amp; Publish</span>';
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-floppy-disk"></i><span>Save &amp; Publish</span>';
+            }
+            if (mBtn) {
+                mBtn.disabled = false;
+                mBtn.innerHTML = '<i class="fas fa-floppy-disk"></i><span>Save &amp; Publish</span>';
+            }
         }
     }
 
     $('global-save-btn')?.addEventListener('click', savePortfolioLive);
+    $('mobile-save-btn')?.addEventListener('click', savePortfolioLive);
 
     document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && !$('admin-app')?.classList.contains('hidden')) {
@@ -302,20 +318,37 @@
     });
 
     /* ======================================================================
-       Navigation & Theme Preview
+       Navigation, Mobile Drawer, Swipe Gestures & Theme Preview
        ====================================================================== */
+    const DOCK_TABS = new Set(['overview', 'messages', 'projects', 'media']);
+
     function switchTab(tabId) {
-        document.querySelectorAll('.side-link').forEach((btn) => {
+        document.querySelectorAll('.side-link[data-tab]').forEach((btn) => {
             btn.classList.toggle('active', btn.dataset.tab === tabId);
         });
+        document.querySelectorAll('.mq-pill[data-tab]').forEach((pill) => {
+            const isActive = pill.dataset.tab === tabId;
+            pill.classList.toggle('active', isActive);
+            if (isActive && window.innerWidth <= 860) {
+                pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+        });
+        document.querySelectorAll('.mb-item[data-tab]').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.tab === tabId);
+        });
+        $('mobile-menu-trigger')?.classList.toggle('active', !DOCK_TABS.has(tabId));
+
         document.querySelectorAll('.tab-panel').forEach((panel) => {
             panel.classList.toggle('active', panel.id === `tab-${tabId}`);
         });
         $('topbar-title').textContent = TAB_TITLES[tabId] || 'Admin';
         closeMobileSidebar();
+        if (window.innerWidth <= 860) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
     }
 
-    document.querySelectorAll('.side-link[data-tab]').forEach((btn) => {
+    document.querySelectorAll('.side-link[data-tab], .mq-pill[data-tab], .mb-item[data-tab]').forEach((btn) => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
@@ -323,23 +356,75 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.jump));
     });
 
+    function openMobileSidebar() {
+        $('admin-sidebar')?.classList.add('open');
+        $('sidebar-backdrop')?.classList.add('open');
+        if (window.innerWidth <= 860) document.body.style.overflow = 'hidden';
+    }
+
     function closeMobileSidebar() {
         $('admin-sidebar')?.classList.remove('open');
         $('sidebar-backdrop')?.classList.remove('open');
+        document.body.style.overflow = '';
     }
 
-    $('open-sidebar-btn')?.addEventListener('click', () => {
-        $('admin-sidebar')?.classList.add('open');
-        $('sidebar-backdrop')?.classList.add('open');
+    $('open-sidebar-btn')?.addEventListener('click', openMobileSidebar);
+    $('mobile-menu-trigger')?.addEventListener('click', () => {
+        if ($('admin-sidebar')?.classList.contains('open')) closeMobileSidebar();
+        else openMobileSidebar();
     });
     $('close-sidebar-btn')?.addEventListener('click', closeMobileSidebar);
     $('sidebar-backdrop')?.addEventListener('click', closeMobileSidebar);
 
+    // Touch swipe-left to dismiss mobile drawer smoothly
+    let drawerTouchStartX = 0;
+    const sidebarEl = $('admin-sidebar');
+    sidebarEl?.addEventListener('touchstart', (e) => {
+        drawerTouchStartX = e.touches?.[0]?.clientX || 0;
+    }, { passive: true });
+    sidebarEl?.addEventListener('touchend', (e) => {
+        const endX = e.changedTouches?.[0]?.clientX || 0;
+        if (drawerTouchStartX - endX > 60) closeMobileSidebar();
+    }, { passive: true });
+
     function applyAdminTheme(theme) {
         const valid = ['red', 'green', 'blue'].includes(theme) ? theme : 'blue';
         document.documentElement.setAttribute('data-theme', valid);
+        const themeBg = { blue: '#050914', green: '#040b08', red: '#0c0507' }[valid];
+        $('admin-theme-color-meta')?.setAttribute('content', themeBg);
         document.querySelectorAll('.theme-choice[data-pick-theme]').forEach((btn) => {
             btn.classList.toggle('active', btn.dataset.pickTheme === valid);
+        });
+    }
+
+    /* ======================================================================
+       Collapsible Repeater Accordions (Clean & Compact on Mobile)
+       ====================================================================== */
+    function wireRepeaterAccordions(container, { collapseExtraOnMobile = true, keepOpenIdx = -1 } = {}) {
+        if (!container) return;
+        const isMobile = window.innerWidth <= 860;
+        const items = container.querySelectorAll('.repeater-item');
+        items.forEach((item, idx) => {
+            const head = item.querySelector('.repeater-head');
+            const titleEl = head?.querySelector('.repeater-title');
+            if (!head || !titleEl || head.dataset.accWired) return;
+            head.dataset.accWired = '1';
+
+            const wrapBtn = document.createElement('button');
+            wrapBtn.type = 'button';
+            wrapBtn.className = 'repeater-title-btn';
+            wrapBtn.innerHTML = `<i class="fas fa-chevron-down repeater-chevron" aria-hidden="true"></i>`;
+            titleEl.parentNode.insertBefore(wrapBtn, titleEl);
+            wrapBtn.appendChild(titleEl);
+
+            if (isMobile && collapseExtraOnMobile && idx > 0 && idx !== keepOpenIdx) {
+                item.classList.add('is-collapsed');
+            }
+
+            head.addEventListener('click', (e) => {
+                if (e.target.closest('.repeater-actions, .btn, .icon-btn')) return;
+                item.classList.toggle('is-collapsed');
+            });
         });
     }
 
@@ -774,6 +859,7 @@
                 markDirty(true);
             });
         });
+        wireRepeaterAccordions(box, { collapseExtraOnMobile: true });
     }
 
     $('add-timeline-btn')?.addEventListener('click', () => {
@@ -855,6 +941,7 @@
                 markDirty(true);
             });
         });
+        wireRepeaterAccordions(box, { collapseExtraOnMobile: true });
     }
 
     $('add-capability-btn')?.addEventListener('click', () => {
@@ -987,6 +1074,7 @@
                 markDirty(true);
             });
         });
+        wireRepeaterAccordions(box, { collapseExtraOnMobile: true });
     }
 
     $('add-language-btn')?.addEventListener('click', () => {
@@ -1037,6 +1125,7 @@
                 markDirty(true);
             });
         });
+        wireRepeaterAccordions(box, { collapseExtraOnMobile: true });
     }
 
     $('add-cert-btn')?.addEventListener('click', () => {
@@ -1204,6 +1293,7 @@
                 markDirty(true);
             });
         });
+        wireRepeaterAccordions(box, { collapseExtraOnMobile: true });
     }
 
     $('add-project-btn')?.addEventListener('click', () => {
@@ -1273,10 +1363,12 @@
     function renderMessages() {
         const unread = messagesData.filter(m => !m.read).length;
         const badge = $('sidebar-unread-badge');
-        if (badge) {
-            badge.textContent = String(unread);
-            badge.classList.toggle('hidden', unread === 0);
-        }
+        const mobileBadge = $('mobile-unread-badge');
+        [badge, mobileBadge].forEach((b) => {
+            if (!b) return;
+            b.textContent = String(unread);
+            b.classList.toggle('hidden', unread === 0);
+        });
 
         const list = msgFilter === 'unread' ? messagesData.filter(m => !m.read) : messagesData;
         const box = $('messages-list');

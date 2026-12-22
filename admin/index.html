@@ -2,7 +2,8 @@
 <html lang="en" data-theme="blue">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#050914" id="admin-theme-color-meta">
     <meta name="robots" content="noindex, nofollow">
     <title>Admin Control Center — Khaled Bin A. Rob Portfolio</title>
     <link rel="icon" type="image/png" href="/favicon.png?v=3">
@@ -171,7 +172,7 @@
                     <button type="button" class="icon-btn mobile-only" id="open-sidebar-btn" aria-label="Open menu">
                         <i class="fas fa-bars"></i>
                     </button>
-                    <div>
+                    <div class="topbar-title-wrap">
                         <h2 id="topbar-title">Overview</h2>
                         <span id="save-state-badge" class="save-state synced">
                             <i class="fas fa-circle-check"></i> All changes synced
@@ -180,7 +181,7 @@
                 </div>
 
                 <div class="topbar-actions">
-                    <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+                    <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm topbar-live-btn" title="Open Live Portfolio">
                         <i class="fas fa-arrow-up-right-from-square"></i>
                         <span>Live Site</span>
                     </a>
@@ -190,6 +191,21 @@
                     </button>
                 </div>
             </header>
+
+            <!-- Mobile Horizontally Swipeable Section Quick Pills -->
+            <div class="mobile-quick-pills" id="mobile-quick-pills" role="tablist" aria-label="Quick section tabs">
+                <button type="button" class="mq-pill active" data-tab="overview"><i class="fas fa-gauge-high"></i> Overview</button>
+                <button type="button" class="mq-pill" data-tab="messages"><i class="fas fa-inbox"></i> Inbox</button>
+                <button type="button" class="mq-pill" data-tab="site"><i class="fas fa-sliders"></i> Site &amp; Theme</button>
+                <button type="button" class="mq-pill" data-tab="hero"><i class="fas fa-rocket"></i> Hero</button>
+                <button type="button" class="mq-pill" data-tab="media"><i class="fas fa-camera"></i> Photo &amp; CV</button>
+                <button type="button" class="mq-pill" data-tab="about"><i class="fas fa-user-tie"></i> About</button>
+                <button type="button" class="mq-pill" data-tab="capabilities"><i class="fas fa-layer-group"></i> Services</button>
+                <button type="button" class="mq-pill" data-tab="skills"><i class="fas fa-microchip"></i> Skills</button>
+                <button type="button" class="mq-pill" data-tab="projects"><i class="fas fa-folder-open"></i> Projects</button>
+                <button type="button" class="mq-pill" data-tab="contact"><i class="fas fa-address-book"></i> Contact</button>
+                <button type="button" class="mq-pill" data-tab="security"><i class="fas fa-key"></i> Security</button>
+            </div>
 
             <div id="storage-warning-banner" class="workspace-alert hidden"></div>
 
@@ -746,6 +762,45 @@
                 </section>
             </main>
         </div>
+
+        <!-- Mobile Floating Save Bar (appears when unsaved changes exist) -->
+        <div class="mobile-save-bar" id="mobile-save-bar" aria-live="polite">
+            <div class="mobile-save-info">
+                <span class="pulse-amber"></span>
+                <span>Unsaved changes</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="mobile-save-btn">
+                <i class="fas fa-floppy-disk"></i>
+                <span>Save &amp; Publish</span>
+            </button>
+        </div>
+
+        <!-- Mobile Native-App Bottom Navigation Dock -->
+        <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile quick navigation">
+            <button type="button" class="mb-item active" data-tab="overview">
+                <i class="fas fa-gauge-high"></i>
+                <span>Home</span>
+            </button>
+            <button type="button" class="mb-item" data-tab="messages">
+                <span class="mb-icon-wrap">
+                    <i class="fas fa-inbox"></i>
+                    <span class="mb-badge hidden" id="mobile-unread-badge">0</span>
+                </span>
+                <span>Inbox</span>
+            </button>
+            <button type="button" class="mb-item" data-tab="projects">
+                <i class="fas fa-folder-open"></i>
+                <span>Projects</span>
+            </button>
+            <button type="button" class="mb-item" data-tab="media">
+                <i class="fas fa-camera"></i>
+                <span>Media</span>
+            </button>
+            <button type="button" class="mb-item" id="mobile-menu-trigger" aria-label="All sections menu">
+                <i class="fas fa-bars"></i>
+                <span>All</span>
+            </button>
+        </nav>
     </div>
 
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
