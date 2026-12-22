@@ -335,7 +335,6 @@
        ====================================================================== */
     const portraitStage = document.getElementById('portrait-3d-stage');
     const portraitGlare = document.getElementById('portrait-glare');
-    const portraitHint = document.getElementById('portrait-3d-hint');
 
     if (portraitStage && !prefersReducedMotion) {
         let targetRX = 0;
@@ -353,9 +352,7 @@
         const maxTilt = 12.5;
 
         function markInteracted() {
-            if (hasInteracted) return;
             hasInteracted = true;
-            portraitHint?.classList.add('interacted');
         }
 
         function setTiltFromPoint(clientX, clientY) {

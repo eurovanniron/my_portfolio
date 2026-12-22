@@ -1280,29 +1280,6 @@ textarea {
     color: var(--text-muted);
 }
 
-.portrait-3d-hint {
-    margin-top: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    padding: 5px 12px;
-    border-radius: var(--radius-pill);
-    background: rgba(var(--rgb-surface), 0.68);
-    border: 1px solid var(--border-subtle);
-    transition: opacity 0.4s ease;
-}
-
-.portrait-3d-hint i {
-    color: var(--accent-secondary);
-}
-
-.portrait-3d-hint.interacted {
-    opacity: 0.52;
-}
-
 /* Quick Stats Strip */
 .stats-strip {
     margin-top: 52px;
