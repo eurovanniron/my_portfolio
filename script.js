@@ -706,6 +706,7 @@
         { label: 'Open Project: ONUDAAN', tag: 'Project', icon: 'fa-qrcode', run: () => openProjectModal('onudaan') },
         { label: 'Go to About & Journey', tag: 'Section', icon: 'fa-user', run: () => document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' }) },
         { label: 'Go to Services & Capabilities', tag: 'Section', icon: 'fa-layer-group', run: () => document.querySelector('#capabilities')?.scrollIntoView({ behavior: 'smooth' }) },
+        { label: 'Go to Featured Projects', tag: 'Section', icon: 'fa-folder-open', run: () => document.querySelector('#projects')?.scrollIntoView({ behavior: 'smooth' }) },
         { label: 'Go to Skills & Languages', tag: 'Section', icon: 'fa-microchip', run: () => document.querySelector('#skills')?.scrollIntoView({ behavior: 'smooth' }) },
         { label: 'Go to Contact Form', tag: 'Section', icon: 'fa-paper-plane', run: () => document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' }) }
     ];
@@ -1729,26 +1730,14 @@
             const langGrid = document.querySelector('.language-cards-grid');
             if (langGrid && Array.isArray(sk.languages)) {
                 langGrid.innerHTML = sk.languages.map(l => `
-                    <div class="lang-card" data-percent="${escapeHtml(l.percent)}">
-                        <div class="lang-ring-wrap">
-                            <svg class="lang-ring" viewBox="0 0 88 88" aria-hidden="true">
-                                <circle class="ring-track" cx="44" cy="44" r="36" />
-                                <circle class="ring-fill" cx="44" cy="44" r="36" />
-                            </svg>
-                            <div class="ring-center">
-                                <span class="ring-cefr">${escapeHtml(l.cefr)}</span>
-                                <span class="ring-pct">${escapeHtml(l.percent)}%</span>
-                            </div>
-                        </div>
+                    <div class="lang-card">
                         <div class="lang-info">
                             <h4>${escapeHtml(l.name)}</h4>
-                            <span class="lang-native">${escapeHtml(l.nativeScript || '')}</span>
-                            <span class="lang-tier-pill tier-${escapeHtml(l.tierStyle || 'conv')}">${escapeHtml(l.tier)}</span>
+                            ${l.nativeScript ? `<span class="lang-native">${escapeHtml(l.nativeScript)}</span>` : ''}
                         </div>
+                        <span class="lang-tier-pill tier-${escapeHtml(l.tierStyle || 'conv')}">${escapeHtml(l.tier)}</span>
                     </div>
                 `).join('');
-                ringsAnimated = false;
-                if (languagePanel?.classList.contains('in-view')) animateLanguageRings();
             }
 
             const awardsBox = document.querySelector('.awards-grid');
@@ -1789,8 +1778,22 @@
                 };
             });
 
-            // Rebuild filter buttons dynamically
-            const catLabels = { fullstack: 'Full Stack', systems: 'Systems / C', security: 'Cyber Security', ai: 'AI / ML' };
+            // Rebuild filter buttons dynamically across all supported project categories
+            const catLabels = {
+                fullstack: 'Full Stack',
+                frontend: 'Frontend / UI',
+                backend: 'Backend / API',
+                systems: 'Systems / C',
+                networking: 'Networking / NOC',
+                security: 'Cyber Security',
+                sqa: 'SQA / Testing',
+                devops: 'DevOps / Cloud',
+                ai: 'AI / ML',
+                robotics: 'Robotics / IoT',
+                mobile: 'Mobile App',
+                desktop: 'Desktop App',
+                other: 'Other'
+            };
             const presentCats = [...new Set(items.map(p => p.category).filter(Boolean))];
             const filtersBox = document.querySelector('.project-filters');
             if (filtersBox) {

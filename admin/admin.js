@@ -23,7 +23,7 @@
         { key: 'showAbout', label: 'About & Timeline Section' },
         { key: 'showCapabilities', label: 'Services / What I Bring' },
         { key: 'showSkills', label: 'Technical Arsenal & Skills' },
-        { key: 'showLanguages', label: 'Language Radial Rings' },
+        { key: 'showLanguages', label: 'Language Protocols' },
         { key: 'showCertifications', label: 'Certifications & Awards' },
         { key: 'showProjects', label: 'Featured Projects Section' },
         { key: 'showContact', label: 'Contact & Message Form' }
@@ -1153,6 +1153,23 @@
         markDirty(true);
     });
 
+    const PROJECT_CATEGORIES = [
+        { value: 'fullstack', label: 'Full Stack' },
+        { value: 'frontend', label: 'Frontend / UI' },
+        { value: 'backend', label: 'Backend / API' },
+        { value: 'systems', label: 'Systems / C' },
+        { value: 'networking', label: 'Networking / NOC' },
+        { value: 'security', label: 'Cyber Security' },
+        { value: 'sqa', label: 'SQA / Testing' },
+        { value: 'devops', label: 'DevOps / Cloud' },
+        { value: 'ai', label: 'AI / ML' },
+        { value: 'robotics', label: 'Robotics / IoT' },
+        { value: 'mobile', label: 'Mobile App' },
+        { value: 'desktop', label: 'Desktop App' },
+        { value: 'other', label: 'Other / Research' }
+    ];
+    const PROJECT_CATEGORY_LABELS = Object.fromEntries(PROJECT_CATEGORIES.map(c => [c.value, c.label]));
+
     /* ---------- Projects Repository ---------- */
     async function uploadProjectImage(idx, file) {
         const proj = portfolioData.projects.items[idx];
@@ -1223,10 +1240,7 @@
                     <div class="field">
                         <label>Filter Category</label>
                         <select data-proj-f="${idx}:category">
-                            <option value="fullstack" ${p.category === 'fullstack' ? 'selected' : ''}>Full Stack</option>
-                            <option value="systems" ${p.category === 'systems' ? 'selected' : ''}>Systems / C</option>
-                            <option value="security" ${p.category === 'security' ? 'selected' : ''}>Cyber Security</option>
-                            <option value="ai" ${p.category === 'ai' ? 'selected' : ''}>AI / ML</option>
+                            ${PROJECT_CATEGORIES.map(c => `<option value="${c.value}" ${p.category === c.value ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}
                         </select>
                     </div>
                     <div class="field"><label>Corner Badge Text</label><input type="text" value="${esc(p.badge)}" data-proj-f="${idx}:badge"></div>
@@ -1270,8 +1284,22 @@
         });
         box.querySelectorAll('[data-proj-f]').forEach((inp) => {
             inp.addEventListener('input', () => {
-                const [idx, field] = inp.dataset.projF.split(':');
-                portfolioData.projects.items[Number(idx)][field] = inp.value;
+                const [idxStr, field] = inp.dataset.projF.split(':');
+                const idx = Number(idxStr);
+                const proj = portfolioData.projects.items[idx];
+                const prevVal = proj[field];
+                proj[field] = inp.value;
+
+                // Auto-sync Corner Badge text when changing category if badge matched previous category label
+                if (field === 'category') {
+                    const prevLabel = PROJECT_CATEGORY_LABELS[prevVal];
+                    const nextLabel = PROJECT_CATEGORY_LABELS[inp.value];
+                    if (nextLabel && (!proj.badge || proj.badge === prevLabel)) {
+                        proj.badge = nextLabel;
+                        const badgeInput = box.querySelector(`[data-proj-f="${idx}:badge"]`);
+                        if (badgeInput) badgeInput.value = nextLabel;
+                    }
+                }
                 markDirty(true);
             });
         });
