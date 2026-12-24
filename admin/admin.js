@@ -444,6 +444,16 @@
         native: 'System Native'
     };
 
+    const ADMIN_SOUND_LABELS = {
+        'obsidian-glass': 'Obsidian Glass',
+        'cyber-ops': 'Cyber SOC Ops',
+        'mech-tactile': 'Mechanical Tactile',
+        'synth-neon': 'Synthwave Neon',
+        'stealth-sonar': 'Stealth Sonar',
+        'matrix-modem': 'Terminal Matrix',
+        'zen-chime': 'Zen Acoustic'
+    };
+
     function applyAdminTheme(theme) {
         const valid = ADMIN_THEME_META[theme] ? theme : 'blue';
         document.documentElement.setAttribute('data-theme', valid);
@@ -453,10 +463,13 @@
         });
     }
 
-    function applyAdminVisualModeUi(mode, intensity, cursorTheme) {
+    function applyAdminVisualModeUi(mode, intensity, cursorTheme, soundPack, soundVolume) {
         const validMode = ADMIN_MODE_LABELS[mode] ? mode : 'topology';
         const validInt = ['subtle', 'balanced', 'intense'].includes(intensity) ? intensity : 'balanced';
         const validCursor = ADMIN_CURSOR_LABELS[cursorTheme] ? cursorTheme : 'aura';
+        const validSound = ADMIN_SOUND_LABELS[soundPack] ? soundPack : 'obsidian-glass';
+        const validVol = ['subtle', 'balanced', 'crisp'].includes(soundVolume) ? soundVolume : 'balanced';
+
         document.querySelectorAll('.mode-choice[data-pick-mode]').forEach((btn) => {
             btn.classList.toggle('active', btn.dataset.pickMode === validMode);
         });
@@ -466,6 +479,13 @@
         document.querySelectorAll('.mode-choice[data-pick-cursor]').forEach((btn) => {
             btn.classList.toggle('active', btn.dataset.pickCursor === validCursor);
         });
+        document.querySelectorAll('.mode-choice[data-pick-sound]').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.pickSound === validSound);
+        });
+        document.querySelectorAll('[data-pick-volume]').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.pickVolume === validVol);
+        });
+        window.KhaledSoundEngine?.configure({ pack: validSound, volume: validVol });
     }
 
     /* ======================================================================
@@ -515,12 +535,7 @@
             if (!portfolioData) return;
             const mode = btn.dataset.pickMode;
             portfolioData.meta.backgroundMode = mode;
-            if ($('toggle-fx-decrypt')) $('toggle-fx-decrypt').checked = portfolioData.meta?.enableTextDecrypt !== false;
-        if ($('toggle-fx-hud')) $('toggle-fx-hud').checked = portfolioData.meta?.showTelemetryHud !== false;
-        if ($('toggle-fx-3dcards')) $('toggle-fx-3dcards').checked = portfolioData.meta?.enable3dCards !== false;
-        if ($('toggle-fx-sound')) $('toggle-fx-sound').checked = Boolean(portfolioData.meta?.enableSoundFx);
-
-        applyAdminVisualModeUi(mode, portfolioData.meta.backgroundIntensity || 'balanced', portfolioData.meta.cursorTheme || 'aura');
+            applyAdminVisualModeUi(mode, portfolioData.meta.backgroundIntensity, portfolioData.meta.cursorTheme, portfolioData.meta.soundPack, portfolioData.meta.soundVolume);
             markDirty(true);
             renderOverview();
             showToast(`Background engine set to ${ADMIN_MODE_LABELS[mode]} — click Save & Publish.`);
@@ -532,12 +547,7 @@
             if (!portfolioData) return;
             const intensity = btn.dataset.pickIntensity;
             portfolioData.meta.backgroundIntensity = intensity;
-            if ($('toggle-fx-decrypt')) $('toggle-fx-decrypt').checked = portfolioData.meta?.enableTextDecrypt !== false;
-        if ($('toggle-fx-hud')) $('toggle-fx-hud').checked = portfolioData.meta?.showTelemetryHud !== false;
-        if ($('toggle-fx-3dcards')) $('toggle-fx-3dcards').checked = portfolioData.meta?.enable3dCards !== false;
-        if ($('toggle-fx-sound')) $('toggle-fx-sound').checked = Boolean(portfolioData.meta?.enableSoundFx);
-
-        applyAdminVisualModeUi(portfolioData.meta.backgroundMode || 'topology', intensity, portfolioData.meta.cursorTheme || 'aura');
+            applyAdminVisualModeUi(portfolioData.meta.backgroundMode, intensity, portfolioData.meta.cursorTheme, portfolioData.meta.soundPack, portfolioData.meta.soundVolume);
             markDirty(true);
         });
     });
@@ -547,15 +557,50 @@
             if (!portfolioData) return;
             const cursor = btn.dataset.pickCursor;
             portfolioData.meta.cursorTheme = cursor;
-            if ($('toggle-fx-decrypt')) $('toggle-fx-decrypt').checked = portfolioData.meta?.enableTextDecrypt !== false;
-        if ($('toggle-fx-hud')) $('toggle-fx-hud').checked = portfolioData.meta?.showTelemetryHud !== false;
-        if ($('toggle-fx-3dcards')) $('toggle-fx-3dcards').checked = portfolioData.meta?.enable3dCards !== false;
-        if ($('toggle-fx-sound')) $('toggle-fx-sound').checked = Boolean(portfolioData.meta?.enableSoundFx);
-
-        applyAdminVisualModeUi(portfolioData.meta.backgroundMode || 'topology', portfolioData.meta.backgroundIntensity || 'balanced', cursor);
+            applyAdminVisualModeUi(portfolioData.meta.backgroundMode, portfolioData.meta.backgroundIntensity, cursor, portfolioData.meta.soundPack, portfolioData.meta.soundVolume);
             markDirty(true);
             renderOverview();
             showToast(`Cursor theme set to ${ADMIN_CURSOR_LABELS[cursor]} — click Save & Publish.`);
+        });
+    });
+
+    document.querySelectorAll('.mode-choice[data-pick-sound]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!portfolioData) return;
+            const pack = btn.dataset.pickSound;
+            portfolioData.meta.soundPack = pack;
+            if (!portfolioData.meta.enableSoundFx) {
+                portfolioData.meta.enableSoundFx = true;
+                if ($('toggle-fx-sound')) $('toggle-fx-sound').checked = true;
+            }
+            const vol = portfolioData.meta.soundVolume || 'balanced';
+            applyAdminVisualModeUi(portfolioData.meta.backgroundMode, portfolioData.meta.backgroundIntensity, portfolioData.meta.cursorTheme, pack, vol);
+            window.KhaledSoundEngine?.previewPack(pack, vol);
+            markDirty(true);
+            showToast(`Sound Pack: ${ADMIN_SOUND_LABELS[pack]} — click Save & Publish.`);
+        });
+    });
+
+    document.querySelectorAll('[data-pick-volume]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!portfolioData) return;
+            const vol = btn.dataset.pickVolume;
+            portfolioData.meta.soundVolume = vol;
+            const pack = portfolioData.meta.soundPack || 'obsidian-glass';
+            applyAdminVisualModeUi(portfolioData.meta.backgroundMode, portfolioData.meta.backgroundIntensity, portfolioData.meta.cursorTheme, pack, vol);
+            window.KhaledSoundEngine?.configure({ pack, volume: vol });
+            window.KhaledSoundEngine?.play('click', { force: true, packOverride: pack });
+            markDirty(true);
+        });
+    });
+
+    document.querySelectorAll('[data-test-sfx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const kind = btn.dataset.testSfx;
+            const pack = portfolioData?.meta?.soundPack || 'obsidian-glass';
+            const vol = portfolioData?.meta?.soundVolume || 'balanced';
+            window.KhaledSoundEngine?.configure({ pack, volume: vol });
+            window.KhaledSoundEngine?.play(kind, { force: true, packOverride: pack });
         });
     });
 
@@ -586,11 +631,16 @@
         ['toggle-fx-decrypt', 'enableTextDecrypt'],
         ['toggle-fx-hud', 'showTelemetryHud'],
         ['toggle-fx-3dcards', 'enable3dCards'],
-        ['toggle-fx-sound', 'enableSoundFx']
+        ['toggle-fx-sound', 'enableSoundFx'],
+        ['toggle-sfx-hover', 'soundOnHover'],
+        ['toggle-sfx-typing', 'soundOnTyping']
     ].forEach(([elId, metaKey]) => {
         $(elId)?.addEventListener('change', (e) => {
             if (!portfolioData) return;
             portfolioData.meta[metaKey] = Boolean(e.target.checked);
+            if (metaKey === 'enableSoundFx' && e.target.checked) {
+                window.KhaledSoundEngine?.previewPack(portfolioData.meta.soundPack || 'obsidian-glass', portfolioData.meta.soundVolume || 'balanced');
+            }
             markDirty(true);
         });
     });
@@ -698,11 +748,15 @@
         if ($('toggle-fx-hud')) $('toggle-fx-hud').checked = portfolioData.meta?.showTelemetryHud !== false;
         if ($('toggle-fx-3dcards')) $('toggle-fx-3dcards').checked = portfolioData.meta?.enable3dCards !== false;
         if ($('toggle-fx-sound')) $('toggle-fx-sound').checked = Boolean(portfolioData.meta?.enableSoundFx);
+        if ($('toggle-sfx-hover')) $('toggle-sfx-hover').checked = portfolioData.meta?.soundOnHover !== false;
+        if ($('toggle-sfx-typing')) $('toggle-sfx-typing').checked = portfolioData.meta?.soundOnTyping !== false;
 
         applyAdminVisualModeUi(
             portfolioData.meta?.backgroundMode || 'topology',
             portfolioData.meta?.backgroundIntensity || 'balanced',
-            portfolioData.meta?.cursorTheme || 'aura'
+            portfolioData.meta?.cursorTheme || 'aura',
+            portfolioData.meta?.soundPack || 'obsidian-glass',
+            portfolioData.meta?.soundVolume || 'balanced'
         );
 
         const grid = $('section-toggles-grid');

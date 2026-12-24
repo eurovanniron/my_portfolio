@@ -1180,11 +1180,15 @@
         <span class="hud-val" id="hud-fps">60 FPS</span>
         <span class="hud-sep">|</span>
         <button type="button" class="hud-cmd-btn" id="hud-term-btn" title="Open Interactive Terminal">&gt;_ CLI</button>
+        <button type="button" class="hud-cmd-btn cms-hidden" id="hud-sfx-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+            <i class="fas fa-volume-high"></i>
+        </button>
     </aside>
 
     <!-- Toast Container -->
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
+    <script src="sound-engine.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

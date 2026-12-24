@@ -683,6 +683,32 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 0.86em; color: var(-
 .intensity-bar strong { font-size: 0.84rem; display: block; }
 .intensity-bar small { font-size: 0.73rem; color: var(--text-muted); }
 
+.sound-test-pad {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 11px;
+    background: rgba(var(--rgb-accent), 0.06);
+    border: 1px dashed var(--border-hover);
+}
+.sound-test-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 600;
+}
+.sound-test-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
 .toggles-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .toggle-row {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;

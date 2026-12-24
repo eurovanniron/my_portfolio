@@ -56,6 +56,7 @@
                 temp.remove();
             }
             showToast(`${label} copied: ${text}`);
+            playCyberTick('success');
         } catch {
             showToast(`Value: ${text}`);
         }
@@ -68,11 +69,13 @@
         document.body.appendChild(a);
         a.click();
         a.remove();
+        playCyberTick('success');
         showToast(`Downloading ${CV_DOWNLOAD_NAME}...`);
     }
 
     document.querySelectorAll('.cv-download-trigger').forEach((el) => {
         el.addEventListener('click', () => {
+            playCyberTick('success');
             showToast(`Downloading ${CV_DOWNLOAD_NAME}...`);
         });
     });
@@ -1575,10 +1578,12 @@
         cmdBackdrop.classList.add('open');
         cmdBackdrop.setAttribute('aria-hidden', 'false');
         syncBodyScrollLock();
+        playCyberTick('open');
         setTimeout(() => cmdSearchInput?.focus(), 60);
     }
 
     function closeCmdPalette() {
+        if (cmdBackdrop?.classList.contains('open')) playCyberTick('close');
         cmdBackdrop?.classList.remove('open');
         cmdBackdrop?.setAttribute('aria-hidden', 'true');
         syncBodyScrollLock();
@@ -2003,17 +2008,29 @@
             }
 
             case 'sfx': {
+                const eng = window.KhaledSoundEngine;
                 if (arg === 'on' || arg === 'enable') {
                     soundFxEnabled = true;
-                    playCyberTick('confirm');
-                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Cyber UI micro-sound effects enabled.</div>`);
-                } else if (arg === 'off' || arg === 'disable') {
-                    soundFxEnabled = false;
-                    appendTerminalEntry(trimmed, `<div class="term-info">[OK] Cyber UI sound effects muted.</div>`);
+                    userMutedSfx = false;
+                    eng?.configure({ enabled: true, userMuted: false });
+                    syncHudSfxBtn();
+                    playCyberTick('success');
+                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Premium UI sound effects enabled.</div>`);
+                } else if (arg === 'off' || arg === 'disable' || arg === 'mute') {
+                    userMutedSfx = true;
+                    eng?.configure({ userMuted: true });
+                    syncHudSfxBtn();
+                    appendTerminalEntry(trimmed, `<div class="term-info">[OK] UI sound effects muted.</div>`);
+                } else if (arg === 'test') {
+                    eng?.previewPack(eng.getState().pack);
+                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Playing preview sample...</div>`);
                 } else {
-                    soundFxEnabled = !soundFxEnabled;
-                    if (soundFxEnabled) playCyberTick('confirm');
-                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Cyber UI micro-sounds: ${soundFxEnabled ? 'ON' : 'OFF'} (run <span class="term-highlight">sfx on</span> or <span class="term-highlight">sfx off</span>).</div>`);
+                    userMutedSfx = !userMutedSfx;
+                    if (!userMutedSfx && !soundFxEnabled) soundFxEnabled = true;
+                    eng?.configure({ enabled: soundFxEnabled, userMuted: userMutedSfx });
+                    syncHudSfxBtn();
+                    if (!userMutedSfx) playCyberTick('success');
+                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] UI sound effects: ${!userMutedSfx ? 'ON' : 'MUTED'} (run <span class="term-highlight">sfx on</span>, <span class="term-highlight">sfx off</span>, or <span class="term-highlight">sfx test</span>).</div>`);
                 }
                 break;
             }
@@ -2394,6 +2411,7 @@
                 break;
 
             case 'sudo':
+                playCyberTick('error');
                 appendTerminalEntry(trimmed, `<div class="term-err">[ACCESS DENIED] guest is not in the sudoers file. This incident will be reported to Khaled ;)</div>`);
                 break;
 
@@ -2405,6 +2423,7 @@
                 break;
 
             default:
+                playCyberTick('error');
                 appendTerminalEntry(trimmed, `<div class="term-err">bash: ${escapeHtml(cmd)}: command not found. Type <span class="term-highlight">help</span>.</div>`);
         }
     }
@@ -2415,12 +2434,18 @@
         const value = terminalInput.value;
         terminalInput.value = '';
         updateGhostHint();
+        if (value.trim()) playCyberTick('enter');
         runTerminalCommand(value);
     });
 
     terminalInput?.addEventListener('input', updateGhostHint);
 
     terminalInput?.addEventListener('keydown', (e) => {
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            playCyberTick('key');
+        } else if (e.key === 'Backspace') {
+            playCyberTick('key');
+        }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
             e.preventDefault();
             runTerminalCommand('clear');
@@ -2787,41 +2812,54 @@
 
     /* ======================================================================
        13B. Advanced Interactive FX (Cyber Decrypt, 3D Tilt Cards, Magnetic CTAs,
-            Live Telemetry HUD & Optional Web Audio Synth Micro-Sounds)
+            Live Telemetry HUD & Studio Web Audio Engine Integration)
        ====================================================================== */
     let textDecryptEnabled = true;
     let card3dTiltEnabled = true;
     let soundFxEnabled = false;
-    let audioCtx = null;
+    let userMutedSfx = false;
 
-    function playCyberTick(kind = 'tap') {
-        if (!soundFxEnabled || prefersReducedMotion) return;
-        try {
-            const AudioCtor = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtor) return;
-            if (!audioCtx) audioCtx = new AudioCtor();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const now = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = kind === 'confirm' ? 'triangle' : 'sine';
-            const freq = kind === 'confirm' ? 740 : (kind === 'key' ? 520 : 620);
-            osc.frequency.setValueAtTime(freq, now);
-            osc.frequency.exponentialRampToValueAtTime(freq * (kind === 'confirm' ? 1.35 : 0.72), now + 0.055);
-            gain.gain.setValueAtTime(0.028, now);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.065);
-        } catch { /* ignore audio policy blocks */ }
+    const hudSfxBtn = document.getElementById('hud-sfx-btn');
+
+    function syncHudSfxBtn() {
+        if (!hudSfxBtn) return;
+        hudSfxBtn.classList.toggle('cms-hidden', !soundFxEnabled);
+        const icon = hudSfxBtn.querySelector('i');
+        if (icon) {
+            icon.className = userMutedSfx ? 'fas fa-volume-xmark' : 'fas fa-volume-high';
+        }
+        hudSfxBtn.setAttribute('title', userMutedSfx ? 'Unmute Sound Effects' : 'Mute Sound Effects');
+    }
+
+    hudSfxBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        userMutedSfx = !userMutedSfx;
+        window.KhaledSoundEngine?.configure({ userMuted: userMutedSfx });
+        syncHudSfxBtn();
+        if (!userMutedSfx) window.KhaledSoundEngine?.play('click', { force: true });
+    });
+
+    function playCyberTick(kind = 'click') {
+        const mapped = kind === 'tap' ? 'click' : (kind === 'confirm' ? 'success' : kind);
+        window.KhaledSoundEngine?.play(mapped);
     }
 
     document.addEventListener('click', (e) => {
-        if (e.target.closest('button, .btn, .nav-cv-btn, .term-chip')) {
-            playCyberTick('tap');
+        if (e.target.closest('#hud-sfx-btn')) return;
+        if (e.target.closest('button, .btn, .nav-cv-btn, .term-chip, .nav-link, .filter-btn, .tab-btn, .social-links a')) {
+            playCyberTick('click');
         }
     });
+
+    let lastHoverTarget = null;
+    if (!isTouchOnlyDevice) {
+        document.addEventListener('pointerover', (e) => {
+            const target = e.target.closest('button, .btn, .nav-cv-btn, .term-chip, .nav-link, .filter-btn, .tab-btn, .project-card, .capability-card, .social-links a, .cmd-item');
+            if (!target || target === lastHoverTarget) return;
+            lastHoverTarget = target;
+            playCyberTick('hover');
+        }, { passive: true });
+    }
 
     // Cyber Character Decrypt Animation (preserves nested spans like .gradient-text)
     const DECRYPT_GLYPHS = '01ABCDEF#$%<>/_';
@@ -3036,6 +3074,15 @@
             textDecryptEnabled = data.meta.enableTextDecrypt !== false;
             card3dTiltEnabled = data.meta.enable3dCards !== false;
             soundFxEnabled = Boolean(data.meta.enableSoundFx);
+            window.KhaledSoundEngine?.configure({
+                enabled: soundFxEnabled,
+                userMuted: userMutedSfx,
+                pack: data.meta.soundPack || 'obsidian-glass',
+                volume: data.meta.soundVolume || 'balanced',
+                onHover: data.meta.soundOnHover !== false,
+                onTyping: data.meta.soundOnTyping !== false
+            });
+            syncHudSfxBtn();
             telemetryHud?.classList.toggle('cms-hidden', data.meta.showTelemetryHud === false);
         }
 

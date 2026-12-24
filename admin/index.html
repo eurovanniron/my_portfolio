@@ -624,7 +624,7 @@
                             <div class="panel-head">
                                 <h3><i class="fas fa-sparkles"></i> Interactive Experience &amp; Micro-FX</h3>
                             </div>
-                            <p class="sub mb-16">Fine-tune advanced animations, HUD telemetry, and optional cyber sound effects.</p>
+                            <p class="sub mb-16">Fine-tune advanced animations, HUD telemetry, and 3D interactions.</p>
                             <div class="toggles-grid">
                                 <label class="toggle-row">
                                     <span>Cyber Text Decrypt FX</span>
@@ -647,10 +647,119 @@
                                         <span class="slider"></span>
                                     </span>
                                 </label>
+                            </div>
+
+                            <div class="divider"></div>
+                            <div class="panel-head">
+                                <h3><i class="fas fa-volume-high"></i> Premium Sound FX Studio (7 Packs)</h3>
+                            </div>
+                            <p class="sub mb-16">Tap any sound pack below to hear a live studio preview immediately, then click Save &amp; Publish.</p>
+
+                            <label class="toggle-row viewer-theme-toggle mb-14">
+                                <div>
+                                    <strong>Enable Website Sound Effects</strong>
+                                    <small class="toggle-hint">Plays subtle, studio-synthesized feedback on clicks, modals, downloads, and terminal actions.</small>
+                                </div>
+                                <span class="switch">
+                                    <input type="checkbox" id="toggle-fx-sound">
+                                    <span class="slider"></span>
+                                </span>
+                            </label>
+
+                            <div class="mode-picker-grid" id="admin-sound-picker">
+                                <button type="button" class="mode-choice" data-pick-sound="obsidian-glass">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-gem"></i></span>
+                                        <span class="mode-choice-tag">Luxury</span>
+                                    </div>
+                                    <strong>Obsidian Glass</strong>
+                                    <small>Crystalline VisionOS glass drops &amp; warm harmonic fifths.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-sound="cyber-ops">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-crosshairs"></i></span>
+                                        <span class="mode-choice-tag">Sci-Fi</span>
+                                    </div>
+                                    <strong>Cyber SOC Ops</strong>
+                                    <small>Clean HUD micro-blips, telemetry lock ticks &amp; dual confirms.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-sound="mech-tactile">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-keyboard"></i></span>
+                                        <span class="mode-choice-tag">Thocky</span>
+                                    </div>
+                                    <strong>Mechanical Tactile</strong>
+                                    <small>Warm custom mechanical switch thocks &amp; crisp keystrokes.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-sound="synth-neon">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-wave-square"></i></span>
+                                        <span class="mode-choice-tag">Analog</span>
+                                    </div>
+                                    <strong>Synthwave Neon</strong>
+                                    <small>Detuned analog synth plucks &amp; lush retro chord swells.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-sound="stealth-sonar">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-satellite-dish"></i></span>
+                                        <span class="mode-choice-tag">Tactical</span>
+                                    </div>
+                                    <strong>Stealth Sonar</strong>
+                                    <small>Deep resonant radar pings &amp; biometric confirm chimes.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-sound="matrix-modem">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-terminal"></i></span>
+                                        <span class="mode-choice-tag">Hacker</span>
+                                    </div>
+                                    <strong>Terminal Matrix</strong>
+                                    <small>Precision digital data chirps &amp; crisp terminal bit-clicks.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-sound="zen-chime">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-feather-pointed"></i></span>
+                                        <span class="mode-choice-tag">Executive</span>
+                                    </div>
+                                    <strong>Zen Acoustic</strong>
+                                    <small>Soft pentatonic wooden kalimba tones with natural decay.</small>
+                                </button>
+                            </div>
+
+                            <div class="intensity-bar">
+                                <div>
+                                    <strong>Master Volume</strong>
+                                    <small>Controls acoustic loudness across all effects</small>
+                                </div>
+                                <div class="seg-control" id="admin-sound-volume-picker">
+                                    <button type="button" class="seg-btn" data-pick-volume="subtle">Subtle</button>
+                                    <button type="button" class="seg-btn active" data-pick-volume="balanced">Balanced</button>
+                                    <button type="button" class="seg-btn" data-pick-volume="crisp">Crisp</button>
+                                </div>
+                            </div>
+
+                            <div class="sound-test-pad mt-12">
+                                <span class="sound-test-label"><i class="fas fa-play"></i> Live Test Pad:</span>
+                                <div class="sound-test-btns">
+                                    <button type="button" class="btn btn-ghost btn-sm" data-test-sfx="click">Click</button>
+                                    <button type="button" class="btn btn-ghost btn-sm" data-test-sfx="hover">Hover</button>
+                                    <button type="button" class="btn btn-ghost btn-sm" data-test-sfx="key">Typing</button>
+                                    <button type="button" class="btn btn-ghost btn-sm" data-test-sfx="open">Modal Open</button>
+                                    <button type="button" class="btn btn-ghost btn-sm" data-test-sfx="success">Success</button>
+                                </div>
+                            </div>
+
+                            <div class="toggles-grid mt-12">
                                 <label class="toggle-row">
-                                    <span>Cyber UI Micro-Sounds</span>
+                                    <span>Hover Micro-Ticks</span>
                                     <span class="switch">
-                                        <input type="checkbox" id="toggle-fx-sound">
+                                        <input type="checkbox" id="toggle-sfx-hover">
+                                        <span class="slider"></span>
+                                    </span>
+                                </label>
+                                <label class="toggle-row">
+                                    <span>Terminal Typing Keys</span>
+                                    <span class="switch">
+                                        <input type="checkbox" id="toggle-sfx-typing">
                                         <span class="slider"></span>
                                     </span>
                                 </label>
@@ -1113,6 +1222,7 @@
 
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
+    <script src="/sound-engine.js"></script>
     <script src="/admin/admin.js"></script>
 </body>
 </html>
