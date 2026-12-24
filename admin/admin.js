@@ -154,14 +154,14 @@
             } else {
                 let notice = '';
                 if (session.setupRequired) {
-                    notice = 'Setup required: Add ADMIN_USERNAME, ADMIN_PASSWORD, and AUTH_SECRET in Vercel Project Environment Variables, then redeploy.';
+                    notice = 'Setup required: Add ADMIN_USERNAME, ADMIN_PASSWORD, and AUTH_SECRET in Render / Vercel Environment Variables, then redeploy.';
                 } else if (session.usingLocalDefaultPassword) {
                     notice = 'Local dev mode active. Default credentials: admin / admin1234 (Change inside Security tab or set ADMIN_USERNAME / ADMIN_PASSWORD).';
                 }
                 showAuthScreen(notice);
             }
         } catch (err) {
-            showAuthScreen(`Could not connect to /api backend. Run locally with "node dev-server.mjs" or deploy to Vercel. (${err.message})`);
+            showAuthScreen(`Could not connect to /api backend. Run locally with "node server.mjs" or deploy to Render / Vercel. (${err.message})`);
         }
     }
 
@@ -176,7 +176,11 @@
 
         if (warn) {
             if (!storage.configured) {
-                warn.innerHTML = '<strong>Cloud Database Not Connected:</strong> Connect <code>Upstash Redis</code> from Vercel Storage / Marketplace (sets <code>UPSTASH_REDIS_REST_URL</code> &amp; <code>UPSTASH_REDIS_REST_TOKEN</code>) to save edits permanently in production.';
+                if (storage.mode === 'render-ephemeral') {
+                    warn.innerHTML = '<strong>Temporary Disk on Render Free Tier:</strong> Changes will reset when Render restarts or sleeps. Add <code>UPSTASH_REDIS_REST_URL</code> &amp; <code>UPSTASH_REDIS_REST_TOKEN</code> (or <code>KV_REST_API_URL</code> &amp; <code>KV_REST_API_TOKEN</code>) in <strong>Render &rarr; Environment</strong> for permanent cloud storage.';
+                } else {
+                    warn.innerHTML = '<strong>Cloud Database Not Connected:</strong> Add <code>Upstash Redis</code> credentials (<code>UPSTASH_REDIS_REST_URL</code> &amp; <code>UPSTASH_REDIS_REST_TOKEN</code>) in your hosting Environment Variables to save edits permanently.';
+                }
                 warn.classList.remove('hidden');
             } else {
                 warn.classList.add('hidden');

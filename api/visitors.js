@@ -46,6 +46,44 @@ function normalizeReferrer(ref) {
     }
 }
 
+const geoCache = new Map();
+
+function isPrivateOrLocalIp(ip) {
+    const clean = String(ip || '').trim().toLowerCase();
+    if (!clean || clean === 'local' || clean === 'localhost' || clean === '::1' || clean === '0.0.0.0') return true;
+    if (clean.startsWith('127.') || clean.startsWith('10.') || clean.startsWith('192.168.') || clean.startsWith('169.254.')) return true;
+    if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(clean)) return true;
+    if (clean.startsWith('fc') || clean.startsWith('fd') || clean.startsWith('fe80:')) return true;
+    return false;
+}
+
+async function lookupGeoByIp(ip) {
+    if (isPrivateOrLocalIp(ip)) return null;
+    if (geoCache.has(ip)) return geoCache.get(ip);
+
+    try {
+        const res = await fetch(`https://get.geojs.io/v1/ip/geo/${encodeURIComponent(ip)}.json`, {
+            signal: AbortSignal.timeout(1500),
+            headers: { Accept: 'application/json' }
+        });
+        if (!res.ok) return null;
+        const json = await res.json();
+        const geo = {
+            country: String(json?.country_code || json?.country || '').slice(0, 60),
+            city: String(json?.city || '').slice(0, 60),
+            region: String(json?.region || '').slice(0, 60)
+        };
+        if (geoCache.size >= 250) {
+            const firstKey = geoCache.keys().next().value;
+            if (firstKey) geoCache.delete(firstKey);
+        }
+        geoCache.set(ip, geo);
+        return geo;
+    } catch {
+        return null;
+    }
+}
+
 export async function POST(request) {
     try {
         const body = await request.json().catch(() => ({}));
@@ -56,9 +94,9 @@ export async function POST(request) {
         }
 
         const ip = getClientIp(request);
-        const country = decodeHeader(request.headers.get('x-vercel-ip-country'));
-        const city = decodeHeader(request.headers.get('x-vercel-ip-city'));
-        const region = decodeHeader(request.headers.get('x-vercel-ip-country-region'));
+        let country = decodeHeader(request.headers.get('x-vercel-ip-country') || request.headers.get('cf-ipcountry'));
+        let city = decodeHeader(request.headers.get('x-vercel-ip-city'));
+        let region = decodeHeader(request.headers.get('x-vercel-ip-country-region'));
         const ua = request.headers.get('user-agent') || '';
         const { os, browser, deviceType } = parseUserAgent(ua);
         const referrer = normalizeReferrer(body?.referrer);
@@ -76,9 +114,25 @@ export async function POST(request) {
             }
         }
 
+        // On Render (no Vercel geo headers), reuse stored geo or do a fast 1.5s GeoJS lookup
+        if (!country && !isPrivateOrLocalIp(ip)) {
+            const prev = existingIdx !== -1 ? data.ips[existingIdx] : null;
+            if (prev?.country) {
+                country = prev.country;
+                city = city || prev.city || '';
+            } else {
+                const geo = await lookupGeoByIp(ip);
+                if (geo) {
+                    country = geo.country || '';
+                    city = city || geo.city || '';
+                    region = region || geo.region || '';
+                }
+            }
+        }
+
         data.totalVisits = Number(data.totalVisits || 0) + 1;
 
-        const locationLabel = [city, region, country].filter(Boolean).join(', ') || (ip === 'local' || ip === '127.0.0.1' ? 'Localhost' : 'Unknown');
+        const locationLabel = [city, region, country].filter(Boolean).join(', ') || (isPrivateOrLocalIp(ip) ? 'Localhost' : 'Unknown');
 
         if (existingIdx !== -1) {
             const existing = data.ips[existingIdx];

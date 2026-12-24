@@ -1,17 +1,14 @@
 {
   "name": "khaled-portfolio-cms",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.x"
+    "node": ">=20.x"
   },
   "scripts": {
-    "dev": "node dev-server.mjs",
-    "start": "node dev-server.mjs"
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
   },
-  "dependencies": {
-    "@vercel/blob": "^2.0.0",
-    "@vercel/functions": "^3.10.0"
-  }
+  "dependencies": {}
 }
