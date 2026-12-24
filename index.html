@@ -15,7 +15,9 @@
     <script>
         (function () {
             try {
-                var valid = { red: 1, green: 1, blue: 1 };
+                var valid = { blue: 1, green: 1, red: 1, cyan: 1, purple: 1, amber: 1, orange: 1, pink: 1, teal: 1, slate: 1 };
+                var validModes = { topology: 1, matrix: 1, radar: 1, packets: 1, hexgrid: 1, constellation: 1, minimal: 1 };
+                var validIntensity = { subtle: 1, balanced: 1, intense: 1 };
                 var raw = localStorage.getItem('khaled_cms_snapshot_v1');
                 var snap = raw ? JSON.parse(raw) : null;
                 var urlTheme = (new URLSearchParams(location.search).get('theme') || '').toLowerCase();
@@ -33,6 +35,8 @@
                     } else {
                         theme = adminTheme;
                     }
+                    window.__BOOT_BG_MODE__ = validModes[snap.meta.backgroundMode] ? snap.meta.backgroundMode : 'topology';
+                    window.__BOOT_BG_INTENSITY__ = validIntensity[snap.meta.backgroundIntensity] ? snap.meta.backgroundIntensity : 'balanced';
                     window.__CMS_BOOT_SNAPSHOT__ = snap;
                 } else {
                     if (valid[urlTheme]) theme = urlTheme;
@@ -109,11 +113,24 @@
             </nav>
 
             <div class="nav-actions">
-                <!-- Curated RGB Accent Theme Switcher (visibility controlled via /admin) -->
-                <div class="theme-switcher cms-hidden" id="viewer-theme-switcher" role="group" aria-label="Color theme selector">
-                    <button type="button" class="theme-dot" data-set-theme="red" title="Crimson Red Theme" aria-label="Crimson Red Theme" aria-pressed="false"></button>
-                    <button type="button" class="theme-dot" data-set-theme="green" title="Emerald Green Theme" aria-label="Emerald Green Theme" aria-pressed="false"></button>
-                    <button type="button" class="theme-dot active" data-set-theme="blue" title="Sapphire Blue Theme" aria-label="Sapphire Blue Theme" aria-pressed="true"></button>
+                <!-- 10-Theme Popover Selector (visibility controlled via /admin) -->
+                <div class="theme-switcher cms-hidden" id="viewer-theme-switcher">
+                    <button type="button" class="theme-popover-trigger" id="theme-popover-trigger" aria-label="Choose color theme" aria-expanded="false" aria-haspopup="true">
+                        <span class="theme-active-dot" aria-hidden="true"></span>
+                        <i class="fas fa-palette"></i>
+                    </button>
+                    <div class="theme-popover-menu" id="theme-popover-menu" role="group" aria-label="Color theme selector">
+                        <button type="button" class="theme-dot active" data-set-theme="blue" title="Sapphire Blue" aria-label="Sapphire Blue" aria-pressed="true"></button>
+                        <button type="button" class="theme-dot" data-set-theme="green" title="Emerald Matrix" aria-label="Emerald Matrix" aria-pressed="false"></button>
+                        <button type="button" class="theme-dot" data-set-theme="red" title="Crimson Red" aria-label="Crimson Red" aria-pressed="false"></button>
+                        <button type="button" class="theme-dot" data-set-theme="cyan" title="Arctic Cyan" aria-label="Arctic Cyan" aria-pressed="false"></button>
+                        <button type="button" class="theme-dot" data-set-theme="purple" title="Cyber Violet" aria-label="Cyber Violet" aria-pressed="false"></button>
+                        <button type="button" class="theme-dot" data-set-theme="amber" title="Solar Amber" aria-label="Solar Amber" aria-pressed="false"></button>
+                        <button type="button" class="theme-dot" data-set-theme="orange" title="Blaze Orange" aria-label="Blaze Orange" aria-pressed="false"></button>
+                        <button type="button" class="theme-dot" data-set-theme="pink" title="Neon Magenta" aria-label="Neon Magenta" aria-pressed="false"></button>
+                        <button type="button" class="theme-dot" data-set-theme="teal" title="Deep Teal" aria-label="Deep Teal" aria-pressed="false"></button>
+                        <button type="button" class="theme-dot" data-set-theme="slate" title="Stealth Mono" aria-label="Stealth Mono" aria-pressed="false"></button>
+                    </div>
                 </div>
 
                 <!-- Spotlight Command Palette Trigger -->
@@ -170,7 +187,13 @@
                                     <span class="terminal-dot dot-emerald"></span>
                                 </div>
                                 <div class="terminal-title">khaled@midnight-ops:~ &mdash; interactive bash</div>
-                                <button type="button" class="terminal-clear-btn" id="terminal-clear-btn" title="Clear terminal">clear</button>
+                                <div class="terminal-header-actions">
+                                    <span class="terminal-live-badge" id="terminal-mode-badge" title="Active Visual Mode">TOPOLOGY</span>
+                                    <button type="button" class="terminal-icon-btn" id="terminal-expand-btn" title="Expand terminal" aria-label="Expand terminal">
+                                        <i class="fas fa-expand"></i>
+                                    </button>
+                                    <button type="button" class="terminal-clear-btn" id="terminal-clear-btn" title="Clear terminal (Ctrl+L)">clear</button>
+                                </div>
                             </div>
 
                             <div class="terminal-body" id="terminal-output" role="log" aria-live="polite" tabindex="0">
@@ -181,32 +204,37 @@
                                 <div class="term-block">
                                     <div class="term-ok">[OK] Profile loaded: Khaled Bin A. Rob (Dhaka, BD)</div>
                                     <div class="term-ok">[OK] Active role: Software Tester @ BornoSoft | 3.5+ yrs NOC</div>
-                                    <div class="term-info">[TIP] Type <span class="term-highlight">help</span>, <span class="term-highlight">cv</span>, or press <span class="term-highlight">Ctrl+K</span> for quick actions.</div>
+                                    <div class="term-info">[TIP] Try <span class="term-highlight">nmap</span>, <span class="term-highlight">traceroute</span>, <span class="term-highlight">cidr</span>, <span class="term-highlight">ls</span>, <span class="term-highlight">help</span>, or <span class="term-highlight">Tab</span> autocomplete.</div>
                                 </div>
                             </div>
 
                             <form class="terminal-input-row" id="terminal-form" autocomplete="off">
                                 <label for="terminal-input" class="sr-only">Enter terminal command</label>
-                                <span class="term-prompt">guest@khaled:~$</span>
-                                <input
-                                    type="text"
-                                    id="terminal-input"
-                                    class="terminal-input"
-                                    placeholder="Type 'help', 'neofetch', 'cv', 'projects'..."
-                                    spellcheck="false"
-                                    autocapitalize="off"
-                                >
+                                <span class="term-prompt" id="terminal-input-prompt">guest@khaled:~$</span>
+                                <div class="terminal-input-wrap">
+                                    <span class="terminal-ghost" id="terminal-ghost" aria-hidden="true"></span>
+                                    <input
+                                        type="text"
+                                        id="terminal-input"
+                                        class="terminal-input"
+                                        placeholder="Type 'help', 'nmap', 'cidr', 'ls', 'cv'..."
+                                        spellcheck="false"
+                                        autocapitalize="off"
+                                    >
+                                </div>
+                                <span class="terminal-kbd-hint" aria-hidden="true">Tab ↹</span>
                             </form>
 
                             <div class="terminal-chips" aria-label="Quick terminal commands">
                                 <button type="button" class="term-chip" data-cmd="help">help</button>
                                 <button type="button" class="term-chip" data-cmd="neofetch">neofetch</button>
-                                <button type="button" class="term-chip" data-cmd="whoami">whoami</button>
-                                <button type="button" class="term-chip" data-cmd="skills">skills</button>
+                                <button type="button" class="term-chip" data-cmd="nmap">nmap</button>
+                                <button type="button" class="term-chip" data-cmd="traceroute">traceroute</button>
+                                <button type="button" class="term-chip" data-cmd="cidr 192.168.10.45/26">cidr</button>
+                                <button type="button" class="term-chip" data-cmd="ls">ls</button>
+                                <button type="button" class="term-chip" data-cmd="htop">htop</button>
                                 <button type="button" class="term-chip" data-cmd="projects">projects</button>
                                 <button type="button" class="term-chip" data-cmd="cv">cv</button>
-                                <button type="button" class="term-chip" data-cmd="contact">contact</button>
-                                <button type="button" class="term-chip" data-cmd="matrix">matrix</button>
                             </div>
                         </div>
 

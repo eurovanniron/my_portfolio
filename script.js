@@ -12,6 +12,7 @@
     let CV_DOWNLOAD_NAME = 'Khaled_Bin_A_Rob_CV.pdf';
     let liveCmsData = null;
     let viewerThemeSwitchEnabled = false;
+    let viewerModeSwitchEnabled = false;
 
     /* ======================================================================
        1. Utilities & Toast Feedback
@@ -77,22 +78,49 @@
     });
 
     /* ======================================================================
-       2. Theme Engine (Crimson Red / Emerald Green / Sapphire Blue)
+       2. 10-Theme Color Engine & Admin-Controlled Popover Switcher
        ====================================================================== */
     const themeLabels = {
+        blue: 'Sapphire Blue',
+        green: 'Emerald Matrix',
         red: 'Crimson Red',
-        green: 'Emerald Green',
-        blue: 'Sapphire Blue'
+        cyan: 'Arctic Cyan',
+        purple: 'Cyber Violet',
+        amber: 'Solar Amber',
+        orange: 'Blaze Orange',
+        pink: 'Neon Magenta',
+        teal: 'Deep Teal',
+        slate: 'Stealth Mono'
     };
 
     const themeButtons = document.querySelectorAll('.theme-dot[data-set-theme]');
     const viewerThemeSwitcher = document.getElementById('viewer-theme-switcher');
+    const themePopoverTrigger = document.getElementById('theme-popover-trigger');
+    let activeThemeName = 'blue';
     let themeRgb = { primary: '59, 130, 246', secondary: '56, 189, 248', base: '5, 9, 20' };
+
+    function closeThemePopover() {
+        viewerThemeSwitcher?.classList.remove('open');
+        themePopoverTrigger?.setAttribute('aria-expanded', 'false');
+    }
 
     function setViewerThemeSwitchVisibility(enabled) {
         viewerThemeSwitchEnabled = Boolean(enabled);
         viewerThemeSwitcher?.classList.toggle('cms-hidden', !viewerThemeSwitchEnabled);
+        if (!viewerThemeSwitchEnabled) closeThemePopover();
     }
+
+    themePopoverTrigger?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!viewerThemeSwitchEnabled) return;
+        const willOpen = !viewerThemeSwitcher?.classList.contains('open');
+        viewerThemeSwitcher?.classList.toggle('open', willOpen);
+        themePopoverTrigger.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#viewer-theme-switcher')) closeThemePopover();
+    });
 
     function readThemeRgb() {
         const styles = getComputedStyle(document.documentElement);
@@ -105,6 +133,7 @@
 
     function applyTheme(themeName, notify = false, persist = true) {
         if (!themeLabels[themeName]) return;
+        activeThemeName = themeName;
         document.documentElement.setAttribute('data-theme', themeName);
         if (persist) {
             try {
@@ -130,32 +159,162 @@
         btn.addEventListener('click', () => {
             if (!viewerThemeSwitchEnabled) return;
             applyTheme(btn.dataset.setTheme, true, true);
+            closeThemePopover();
         });
     });
 
     /* ======================================================================
-       3. Theme-Aware Dual-Mode Background Canvas (Network + Matrix Mode)
+       3. 7 Admin-Controlled Visual Background Engines (Visitor Locked by Default)
+       Modes: topology | matrix | radar | packets | hexgrid | constellation | minimal
        ====================================================================== */
+    const BG_MODE_META = {
+        topology:      { label: 'Network Topology',  badge: 'TOPOLOGY',  icon: 'fa-diagram-project' },
+        matrix:        { label: 'Matrix Rain',       badge: 'MATRIX',    icon: 'fa-code' },
+        radar:         { label: 'SOC Threat Radar',  badge: 'SOC RADAR', icon: 'fa-satellite-dish' },
+        packets:       { label: 'Live Packet Flow',  badge: 'PACKETS',   icon: 'fa-wave-square' },
+        hexgrid:       { label: 'Cyber Hex Mesh',    badge: 'HEX MESH',  icon: 'fa-shield-halved' },
+        constellation: { label: 'Orbital Starfield', badge: 'ORBITAL',   icon: 'fa-meteor' },
+        minimal:       { label: 'Stealth Static',    badge: 'STEALTH',   icon: 'fa-moon' }
+    };
+
+    const INTENSITY_FACTORS = {
+        subtle: 0.62,
+        balanced: 1.0,
+        intense: 1.42
+    };
+
     const canvas = document.getElementById('bg-canvas');
     const ctx = canvas?.getContext ? canvas.getContext('2d') : null;
+    const termModeBadge = document.getElementById('terminal-mode-badge');
 
-    let canvasMode = 'network';
+    let canvasMode = BG_MODE_META[window.__BOOT_BG_MODE__] ? window.__BOOT_BG_MODE__ : 'topology';
+    let bgIntensity = INTENSITY_FACTORS[window.__BOOT_BG_INTENSITY__] ? window.__BOOT_BG_INTENSITY__ : 'balanced';
+    let canvasRafId = null;
     let width = window.innerWidth;
     let height = window.innerHeight;
     let pointer = { x: -9999, y: -9999 };
 
+    // Shared / Per-mode state
     let nodes = [];
-    const matrixChars = '01ABCDEF#$%<>/{}[]KHALEDNOCSEC';
+    let topoPackets = [];
+    const matrixChars = '01ABCDEF#$%<>/{}[]アイウエオカキクケコKHALEDNOCSEC';
     const matrixFontSize = 15;
     let matrixDrops = [];
     let lastMatrixTick = 0;
 
+    let radarAngle = 0;
+    let radarBlips = [];
+
+    let packetStreams = [];
+    const packetTags = ['SYN', 'ACK', 'TLS', '443', 'BGP', 'SSH', 'ICMP', 'DNS'];
+
+    let hexCells = [];
+    let hexPulses = [];
+    let hexRadius = 34;
+
+    let stars = [];
+
+    function getIntensityScale() {
+        return INTENSITY_FACTORS[bgIntensity] || 1.0;
+    }
+
     function recolorNodes() {
         nodes.forEach((n, idx) => {
             n.color = idx % 2 === 0
-                ? `rgba(${themeRgb.primary}, 0.72)`
-                : `rgba(${themeRgb.secondary}, 0.72)`;
+                ? `rgba(${themeRgb.primary}, 0.78)`
+                : `rgba(${themeRgb.secondary}, 0.78)`;
         });
+    }
+
+    function buildModeState() {
+        const scale = getIntensityScale();
+        const area = width * height;
+
+        // 1. Topology nodes + animated edge packets
+        const nodeCount = Math.min(72, Math.max(22, Math.floor((area / 24000) * Math.sqrt(scale))));
+        nodes = Array.from({ length: nodeCount }, (_, idx) => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.42 * Math.sqrt(scale),
+            vy: (Math.random() - 0.5) * 0.42 * Math.sqrt(scale),
+            radius: Math.random() * 1.8 + 1.2,
+            pulse: Math.random() * Math.PI * 2,
+            color: idx % 2 === 0
+                ? `rgba(${themeRgb.primary}, 0.78)`
+                : `rgba(${themeRgb.secondary}, 0.78)`
+        }));
+        topoPackets = Array.from({ length: Math.min(18, Math.max(6, Math.floor(nodeCount / 4))) }, () => ({
+            a: Math.floor(Math.random() * nodeCount),
+            b: Math.floor(Math.random() * nodeCount),
+            t: Math.random(),
+            speed: 0.008 + Math.random() * 0.012
+        }));
+
+        // 2. Matrix rain columns
+        const cols = Math.max(1, Math.floor(width / matrixFontSize));
+        const maxRows = Math.max(1, Math.floor(height / matrixFontSize));
+        matrixDrops = Array.from({ length: cols }, () => ({
+            y: Math.floor(Math.random() * maxRows) - maxRows * 0.3,
+            speed: 0.65 + Math.random() * 0.85,
+            bright: Math.random() > 0.72
+        }));
+
+        // 3. SOC Threat Radar blips
+        const blipCount = Math.floor(14 * scale);
+        radarBlips = Array.from({ length: blipCount }, () => ({
+            angle: Math.random() * Math.PI * 2,
+            distRatio: 0.16 + Math.random() * 0.76,
+            glow: 0,
+            isAlert: Math.random() > 0.76,
+            tag: `${10 + Math.floor(Math.random() * 180)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`
+        }));
+
+        // 4. Live Packet Flow fiber streams
+        const laneCount = Math.min(34, Math.max(12, Math.floor((height / 44) * Math.sqrt(scale))));
+        packetStreams = Array.from({ length: laneCount }, (_, idx) => {
+            const laneY = ((idx + 0.5) / laneCount) * height;
+            const dir = idx % 3 === 0 ? -1 : 1;
+            return {
+                y: laneY,
+                x: Math.random() * width,
+                dir,
+                speed: (1.2 + Math.random() * 2.8) * Math.sqrt(scale),
+                len: 46 + Math.random() * 115,
+                secondary: idx % 2 === 1,
+                tag: Math.random() > 0.58 ? packetTags[idx % packetTags.length] : ''
+            };
+        });
+
+        // 5. Cyber Hex Mesh grid
+        hexRadius = width < 640 ? 28 : 36;
+        const hexH = Math.sqrt(3) * hexRadius;
+        const hexW = hexRadius * 1.5;
+        hexCells = [];
+        const colsH = Math.ceil(width / hexW) + 2;
+        const rowsH = Math.ceil(height / hexH) + 2;
+        for (let c = -1; c < colsH; c++) {
+            for (let r = -1; r < rowsH; r++) {
+                hexCells.push({
+                    x: c * hexW,
+                    y: r * hexH + (c % 2 === 0 ? 0 : hexH / 2),
+                    phase: (c * 0.35) + (r * 0.28),
+                    flash: Math.random() > 0.94 ? Math.random() : 0
+                });
+            }
+        }
+        hexPulses = [{ x: width * 0.5, y: height * 0.4, r: 40, speed: 1.8 }];
+
+        // 6. Orbital Starfield
+        const starCount = Math.min(130, Math.max(48, Math.floor((area / 12000) * scale)));
+        stars = Array.from({ length: starCount }, (_, idx) => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            z: 0.3 + Math.random() * 1.2,
+            r: 0.7 + Math.random() * 1.6,
+            twinkle: Math.random() * Math.PI * 2,
+            twinkleSpeed: 0.015 + Math.random() * 0.03,
+            secondary: idx % 3 === 0
+        }));
     }
 
     function initCanvas() {
@@ -168,32 +327,18 @@
         canvas.style.width = `${width}px`;
         canvas.style.height = `${height}px`;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const nodeCount = Math.min(60, Math.max(22, Math.floor((width * height) / 25000)));
-        nodes = Array.from({ length: nodeCount }, (_, idx) => ({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            vx: (Math.random() - 0.5) * 0.38,
-            vy: (Math.random() - 0.5) * 0.38,
-            radius: Math.random() * 1.7 + 1.1,
-            color: idx % 2 === 0
-                ? `rgba(${themeRgb.primary}, 0.72)`
-                : `rgba(${themeRgb.secondary}, 0.72)`
-        }));
-
-        const cols = Math.floor(width / matrixFontSize);
-        matrixDrops = Array.from({ length: cols }, () => Math.floor(Math.random() * -30));
+        buildModeState();
     }
 
-    function drawNetwork() {
+    function drawTopology(ts) {
         ctx.clearRect(0, 0, width, height);
-        const maxDist = 142;
+        const scale = getIntensityScale();
+        const maxDist = 148;
 
         for (let i = 0; i < nodes.length; i++) {
             const n = nodes[i];
             n.x += n.vx;
             n.y += n.vy;
-
             if (n.x < 0 || n.x > width) n.vx *= -1;
             if (n.y < 0 || n.y > height) n.vy *= -1;
 
@@ -201,7 +346,7 @@
                 const other = nodes[j];
                 const dist = Math.hypot(n.x - other.x, n.y - other.y);
                 if (dist < maxDist) {
-                    const alpha = (1 - dist / maxDist) * 0.14;
+                    const alpha = Math.min(0.32, (1 - dist / maxDist) * 0.15 * scale);
                     ctx.strokeStyle = `rgba(${themeRgb.primary}, ${alpha.toFixed(3)})`;
                     ctx.lineWidth = 1;
                     ctx.beginPath();
@@ -212,10 +357,10 @@
             }
 
             const pDist = Math.hypot(n.x - pointer.x, n.y - pointer.y);
-            if (pDist < 175) {
-                const pAlpha = (1 - pDist / 175) * 0.25;
+            if (pDist < 185) {
+                const pAlpha = Math.min(0.45, (1 - pDist / 185) * 0.28 * scale);
                 ctx.strokeStyle = `rgba(${themeRgb.secondary}, ${pAlpha.toFixed(3)})`;
-                ctx.lineWidth = 1;
+                ctx.lineWidth = 1.1;
                 ctx.beginPath();
                 ctx.moveTo(n.x, n.y);
                 ctx.lineTo(pointer.x, pointer.y);
@@ -226,108 +371,376 @@
             ctx.beginPath();
             ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
             ctx.fill();
+
+            // Subtle router heartbeat ring on select hub nodes
+            if (i % 7 === 0) {
+                const ring = ((ts * 0.0008 + n.pulse) % 1);
+                ctx.strokeStyle = `rgba(${themeRgb.secondary}, ${((1 - ring) * 0.24 * scale).toFixed(3)})`;
+                ctx.lineWidth = 0.9;
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.radius + ring * 13, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        // Glowing packets gliding between connected nodes
+        for (const pkt of topoPackets) {
+            const a = nodes[pkt.a];
+            const b = nodes[pkt.b];
+            if (!a || !b || pkt.a === pkt.b || Math.hypot(a.x - b.x, a.y - b.y) > maxDist * 1.4) {
+                pkt.a = Math.floor(Math.random() * nodes.length);
+                pkt.b = Math.floor(Math.random() * nodes.length);
+                pkt.t = 0;
+                continue;
+            }
+            pkt.t += pkt.speed;
+            if (pkt.t >= 1) {
+                pkt.a = pkt.b;
+                pkt.b = Math.floor(Math.random() * nodes.length);
+                pkt.t = 0;
+            }
+            const px = a.x + (b.x - a.x) * pkt.t;
+            const py = a.y + (b.y - a.y) * pkt.t;
+            ctx.fillStyle = `rgba(${themeRgb.secondary}, ${Math.min(0.92, 0.72 * scale).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+            ctx.fill();
         }
     }
 
     function drawMatrix(timestamp) {
-        if (timestamp - lastMatrixTick < 42) return;
+        const scale = getIntensityScale();
+        const interval = bgIntensity === 'intense' ? 34 : (bgIntensity === 'subtle' ? 56 : 42);
+        if (timestamp - lastMatrixTick < interval) return;
         lastMatrixTick = timestamp;
 
-        ctx.fillStyle = `rgba(${themeRgb.base}, 0.14)`;
+        ctx.fillStyle = `rgba(${themeRgb.base}, ${bgIntensity === 'subtle' ? '0.2' : '0.14'})`;
         ctx.fillRect(0, 0, width, height);
         ctx.font = `${matrixFontSize}px "JetBrains Mono", monospace`;
 
         for (let i = 0; i < matrixDrops.length; i++) {
+            const drop = matrixDrops[i];
             const text = matrixChars.charAt(Math.floor(Math.random() * matrixChars.length));
-            ctx.fillStyle = i % 3 === 0
-                ? `rgba(${themeRgb.secondary}, 0.54)`
-                : `rgba(${themeRgb.primary}, 0.5)`;
-            ctx.fillText(text, i * matrixFontSize, matrixDrops[i] * matrixFontSize);
+            const x = i * matrixFontSize;
+            const y = drop.y * matrixFontSize;
 
-            if (matrixDrops[i] * matrixFontSize > height && Math.random() > 0.975) {
-                matrixDrops[i] = 0;
+            if (drop.bright) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.75, 0.56 * scale).toFixed(3)})`;
+            } else {
+                ctx.fillStyle = i % 3 === 0
+                    ? `rgba(${themeRgb.secondary}, ${Math.min(0.7, 0.48 * scale).toFixed(3)})`
+                    : `rgba(${themeRgb.primary}, ${Math.min(0.65, 0.44 * scale).toFixed(3)})`;
             }
-            matrixDrops[i]++;
+            ctx.fillText(text, x, y);
+
+            if (y > height && Math.random() > 0.972) {
+                drop.y = 0;
+                drop.bright = Math.random() > 0.74;
+            }
+            drop.y += drop.speed;
+        }
+    }
+
+    function drawRadar() {
+        ctx.clearRect(0, 0, width, height);
+        const scale = getIntensityScale();
+        const cx = width > 900 ? width * 0.64 : width * 0.5;
+        const cy = height * 0.5;
+        const maxR = Math.min(width, height) * 0.58;
+
+        // Concentric range rings
+        const ringCount = 5;
+        for (let r = 1; r <= ringCount; r++) {
+            const radius = (maxR / ringCount) * r;
+            ctx.strokeStyle = `rgba(${themeRgb.primary}, ${(0.11 * scale).toFixed(3)})`;
+            ctx.lineWidth = r === ringCount ? 1.3 : 1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        // Crosshairs & degree ticks
+        ctx.strokeStyle = `rgba(${themeRgb.primary}, ${(0.08 * scale).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        for (let a = 0; a < 4; a++) {
+            const ang = (a * Math.PI) / 4;
+            ctx.beginPath();
+            ctx.moveTo(cx - Math.cos(ang) * maxR, cy - Math.sin(ang) * maxR);
+            ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
+            ctx.stroke();
+        }
+
+        // Rotating sonar phosphor wedge
+        radarAngle = (radarAngle + 0.011 * Math.sqrt(scale)) % (Math.PI * 2);
+        const sweepSpan = 0.62;
+        const slices = 18;
+        for (let s = 0; s < slices; s++) {
+            const start = radarAngle - (sweepSpan * (s + 1)) / slices;
+            const end = radarAngle - (sweepSpan * s) / slices;
+            const alpha = ((1 - s / slices) * 0.14 * scale);
+            ctx.fillStyle = `rgba(${themeRgb.secondary}, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, maxR, start, end);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // Crisp leading sweep needle
+        ctx.strokeStyle = `rgba(${themeRgb.secondary}, ${Math.min(0.75, 0.5 * scale).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(radarAngle) * maxR, cy + Math.sin(radarAngle) * maxR);
+        ctx.stroke();
+
+        // Target / NOC Blips illuminated by sweep arm
+        ctx.font = '10px "JetBrains Mono", monospace';
+        for (const blip of radarBlips) {
+            let diff = radarAngle - blip.angle;
+            while (diff < 0) diff += Math.PI * 2;
+            if (diff < 0.09) {
+                blip.glow = 1;
+            } else {
+                blip.glow = Math.max(0, blip.glow - 0.008);
+            }
+            if (blip.glow <= 0.02) continue;
+
+            const bx = cx + Math.cos(blip.angle) * (blip.distRatio * maxR);
+            const by = cy + Math.sin(blip.angle) * (blip.distRatio * maxR);
+            const col = blip.isAlert ? themeRgb.secondary : themeRgb.primary;
+
+            ctx.fillStyle = `rgba(${col}, ${(blip.glow * 0.8 * scale).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(bx, by, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = `rgba(${col}, ${(blip.glow * 0.42 * scale).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(bx, by, 2.6 + (1 - blip.glow) * 14, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (blip.glow > 0.35 && width > 640) {
+                ctx.fillStyle = `rgba(${col}, ${(blip.glow * 0.55 * scale).toFixed(3)})`;
+                ctx.fillText(blip.tag, bx + 8, by + 3);
+            }
+        }
+    }
+
+    function drawPackets() {
+        ctx.clearRect(0, 0, width, height);
+        const scale = getIntensityScale();
+        ctx.font = '10px "JetBrains Mono", monospace';
+
+        for (const st of packetStreams) {
+            // Subtle backbone fiber rail
+            ctx.strokeStyle = `rgba(${themeRgb.primary}, ${(0.055 * scale).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, st.y);
+            ctx.lineTo(width, st.y);
+            ctx.stroke();
+
+            // Move packet streak
+            st.x += st.speed * st.dir;
+            if (st.dir > 0 && st.x - st.len > width) st.x = -20;
+            if (st.dir < 0 && st.x + st.len < 0) st.x = width + 20;
+
+            const tailX = st.x - st.len * st.dir;
+            const col = st.secondary ? themeRgb.secondary : themeRgb.primary;
+            const grad = ctx.createLinearGradient(tailX, st.y, st.x, st.y);
+            grad.addColorStop(0, `rgba(${col}, 0)`);
+            grad.addColorStop(0.75, `rgba(${col}, ${(0.32 * scale).toFixed(3)})`);
+            grad.addColorStop(1, `rgba(${col}, ${Math.min(0.85, 0.65 * scale).toFixed(3)})`);
+
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(tailX, st.y);
+            ctx.lineTo(st.x, st.y);
+            ctx.stroke();
+
+            // Bright packet head
+            ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.8, 0.55 * scale).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (st.tag && width > 640) {
+                ctx.fillStyle = `rgba(${col}, ${(0.36 * scale).toFixed(3)})`;
+                ctx.fillText(st.tag, st.x + (st.dir > 0 ? 7 : -32), st.y - 4);
+            }
+        }
+    }
+
+    function drawHexPath(cx, cy, r) {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+            const ang = (Math.PI / 3) * i;
+            const px = cx + r * Math.cos(ang);
+            const py = cy + r * Math.sin(ang);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+    }
+
+    function drawHexGrid(ts) {
+        ctx.clearRect(0, 0, width, height);
+        const scale = getIntensityScale();
+        const t = ts * 0.0012;
+
+        // Expanding security scan ripple
+        for (const p of hexPulses) {
+            p.r += p.speed * Math.sqrt(scale);
+            if (p.r > Math.hypot(width, height) * 0.9) {
+                p.r = 20;
+                p.x = width * (0.25 + Math.random() * 0.5);
+                p.y = height * (0.25 + Math.random() * 0.5);
+            }
+        }
+
+        for (const cell of hexCells) {
+            const wave = (Math.sin(cell.phase + t) + 1) * 0.5;
+            const pDist = Math.hypot(cell.x - pointer.x, cell.y - pointer.y);
+            const hoverBoost = pDist < 170 ? (1 - pDist / 170) * 0.45 : 0;
+
+            let rippleBoost = 0;
+            for (const p of hexPulses) {
+                const d = Math.abs(Math.hypot(cell.x - p.x, cell.y - p.y) - p.r);
+                if (d < 55) rippleBoost = Math.max(rippleBoost, (1 - d / 55) * 0.34);
+            }
+
+            if (cell.flash > 0) {
+                cell.flash = Math.max(0, cell.flash - 0.01);
+            } else if (Math.random() > 0.9994) {
+                cell.flash = 0.7;
+            }
+
+            const strokeAlpha = Math.min(0.42, (0.045 + wave * 0.045 + rippleBoost + hoverBoost) * scale);
+            drawHexPath(cell.x, cell.y, hexRadius - 2);
+            ctx.strokeStyle = `rgba(${hoverBoost > 0.1 || rippleBoost > 0.1 ? themeRgb.secondary : themeRgb.primary}, ${strokeAlpha.toFixed(3)})`;
+            ctx.lineWidth = hoverBoost > 0.15 ? 1.2 : 0.85;
+            ctx.stroke();
+
+            const fillEnergy = hoverBoost * 0.42 + rippleBoost * 0.25 + cell.flash * 0.22;
+            if (fillEnergy > 0.03) {
+                ctx.fillStyle = `rgba(${themeRgb.primary}, ${Math.min(0.24, fillEnergy * scale).toFixed(3)})`;
+                ctx.fill();
+            }
+        }
+    }
+
+    function drawConstellation(ts) {
+        ctx.clearRect(0, 0, width, height);
+        const scale = getIntensityScale();
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const pxOff = pointer.x > -1000 ? ((pointer.x - cx) / width) * 18 : 0;
+        const pyOff = pointer.y > -1000 ? ((pointer.y - cy) / height) * 18 : 0;
+
+        // Subtle orbital telemetry arcs
+        ctx.strokeStyle = `rgba(${themeRgb.primary}, ${(0.075 * scale).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        for (let k = 1; k <= 3; k++) {
+            const rad = Math.min(width, height) * (0.22 * k);
+            const rot = ts * 0.00009 * (k % 2 === 0 ? -1 : 1);
+            ctx.beginPath();
+            ctx.arc(cx - pxOff * 0.4, cy - pyOff * 0.4, rad, rot, rot + Math.PI * 1.15);
+            ctx.stroke();
+        }
+
+        for (const s of stars) {
+            s.twinkle += s.twinkleSpeed;
+            s.y -= 0.08 * s.z * Math.sqrt(scale);
+            if (s.y < -4) {
+                s.y = height + 4;
+                s.x = Math.random() * width;
+            }
+            const alpha = Math.min(0.85, (0.24 + (Math.sin(s.twinkle) + 1) * 0.28) * scale);
+            const col = s.secondary ? themeRgb.secondary : themeRgb.primary;
+            ctx.fillStyle = `rgba(${col}, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(s.x - pxOff * s.z, s.y - pyOff * s.z, s.r, 0, Math.PI * 2);
+            ctx.fill();
         }
     }
 
     function animateCanvas(timestamp) {
-        if (!document.hidden && ctx) {
-            if (canvasMode === 'matrix') {
-                drawMatrix(timestamp);
-            } else {
-                drawNetwork();
+        if (!ctx || canvasMode === 'minimal') {
+            canvasRafId = null;
+            return;
+        }
+        if (!document.hidden) {
+            switch (canvasMode) {
+                case 'matrix': drawMatrix(timestamp); break;
+                case 'radar': drawRadar(); break;
+                case 'packets': drawPackets(); break;
+                case 'hexgrid': drawHexGrid(timestamp); break;
+                case 'constellation': drawConstellation(timestamp); break;
+                case 'topology':
+                default:
+                    drawTopology(timestamp);
+                    break;
             }
         }
-        requestAnimationFrame(animateCanvas);
+        canvasRafId = requestAnimationFrame(animateCanvas);
     }
 
-    function toggleMatrixMode() {
-        if (!ctx) return 'unavailable';
-        canvasMode = canvasMode === 'network' ? 'matrix' : 'network';
-        ctx.clearRect(0, 0, width, height);
-        if (canvasMode === 'matrix') {
-            const cols = Math.max(1, Math.floor(width / matrixFontSize));
-            const maxRows = Math.max(1, Math.floor(height / matrixFontSize));
-            matrixDrops = Array.from({ length: cols }, () => Math.floor(Math.random() * maxRows));
-            lastMatrixTick = 0;
-            drawMatrix(performance.now());
-        } else {
-            drawNetwork();
+    function applyBackgroundMode(mode, intensity = null, notify = false) {
+        const nextMode = BG_MODE_META[mode] ? mode : 'topology';
+        const nextIntensity = intensity && INTENSITY_FACTORS[intensity] ? intensity : bgIntensity;
+        const intensityChanged = nextIntensity !== bgIntensity;
+        const modeChanged = nextMode !== canvasMode;
+
+        canvasMode = nextMode;
+        bgIntensity = nextIntensity;
+
+        if (termModeBadge) {
+            termModeBadge.textContent = BG_MODE_META[canvasMode].badge;
+            termModeBadge.title = `Active Visual Engine: ${BG_MODE_META[canvasMode].label}`;
+        }
+
+        if (ctx) {
+            if (modeChanged || intensityChanged) {
+                ctx.clearRect(0, 0, width, height);
+                buildModeState();
+                lastMatrixTick = 0;
+            }
+
+            if (canvasMode === 'minimal' || prefersReducedMotion) {
+                if (canvasRafId) {
+                    cancelAnimationFrame(canvasRafId);
+                    canvasRafId = null;
+                }
+                ctx.clearRect(0, 0, width, height);
+            } else if (!canvasRafId) {
+                canvasRafId = requestAnimationFrame(animateCanvas);
+            }
+        }
+
+        if (notify) {
+            showToast(`Visual mode: ${BG_MODE_META[canvasMode].label}`);
         }
         return canvasMode;
     }
 
-    let modeToastEl = null;
-    let modeToastTimer = null;
-
-    function showModeToast(mode) {
-        if (!toastContainer) return;
-        if (modeToastTimer) clearTimeout(modeToastTimer);
-        if (!modeToastEl || !modeToastEl.isConnected) {
-            modeToastEl = document.createElement('div');
-            modeToastEl.className = 'toast';
-            toastContainer.appendChild(modeToastEl);
-        } else {
-            modeToastEl.classList.remove('fade-out');
-        }
-        const label = mode === 'matrix' ? 'Matrix Mode Active' : 'Network Topology Active';
-        modeToastEl.innerHTML = `<i class="fas ${mode === 'matrix' ? 'fa-code' : 'fa-diagram-project'}"></i><span>${label}</span>`;
-        modeToastTimer = setTimeout(() => {
-            if (!modeToastEl) return;
-            modeToastEl.classList.add('fade-out');
-            setTimeout(() => {
-                modeToastEl?.remove();
-                modeToastEl = null;
-            }, 240);
-        }, 1400);
-    }
-
-    // Toggle Matrix <-> Network Topology on any click across the site
-    if (canvas && ctx && !prefersReducedMotion) {
-        document.addEventListener('click', (e) => {
-            if (window.getSelection && window.getSelection().toString().length > 0) return;
-            if (e.target.closest('input, textarea, select, [data-cmd="matrix"], .modal-backdrop.open')) return;
-            const nextMode = toggleMatrixMode();
-            if (nextMode !== 'unavailable') {
-                showModeToast(nextMode);
-            }
-        });
-    }
-
-    // Boot theme cleanly from <head> pre-resolved attribute before API hydrates
+    // Boot theme & background mode cleanly from <head> pre-resolved snapshot
     const preResolvedTheme = document.documentElement.getAttribute('data-theme');
     applyTheme(themeLabels[preResolvedTheme] ? preResolvedTheme : 'blue', false, false);
 
     if (canvas && ctx && !prefersReducedMotion) {
         initCanvas();
-        requestAnimationFrame(animateCanvas);
+        applyBackgroundMode(canvasMode, bgIntensity, false);
 
         let resizeTimer;
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(initCanvas, 150);
         });
+    } else if (termModeBadge) {
+        termModeBadge.textContent = BG_MODE_META[canvasMode]?.badge || 'STEALTH';
     }
 
     /* ======================================================================
@@ -687,20 +1100,34 @@
     const cmdItems = [
         { label: 'Download CV (PDF)', tag: 'Resume', icon: 'fa-file-arrow-down', run: triggerCvDownload },
         { label: 'Preview CV / Resume', tag: 'Resume', icon: 'fa-file-lines', run: openCvModal },
-        { label: 'Copy Email Address', tag: 'Action', icon: 'fa-envelope', run: () => copyToClipboard('khaledbinarob@gmail.com', 'Email') },
-        { label: 'Copy Phone Number', tag: 'Action', icon: 'fa-phone', run: () => copyToClipboard('+880 1608-253426', 'Phone') },
+        { label: 'Copy Email Address', tag: 'Action', icon: 'fa-envelope', run: () => copyToClipboard(liveCmsData?.contact?.email || 'khaledbinarob@gmail.com', 'Email') },
+        { label: 'Copy Phone Number', tag: 'Action', icon: 'fa-phone', run: () => copyToClipboard(liveCmsData?.contact?.phone || '+880 1608-253426', 'Phone') },
         { label: 'Focus Interactive Terminal', tag: 'CLI', icon: 'fa-terminal', run: () => {
             const term = document.getElementById('interactive-terminal');
             term?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             setTimeout(() => terminalInput?.focus(), 420);
         }},
-        { label: 'Theme: Crimson Red', tag: 'Color', icon: 'fa-palette', run: () => applyTheme('red', true) },
-        { label: 'Theme: Emerald Green', tag: 'Color', icon: 'fa-palette', run: () => applyTheme('green', true) },
-        { label: 'Theme: Sapphire Blue', tag: 'Color', icon: 'fa-palette', run: () => applyTheme('blue', true) },
-        { label: 'Toggle Matrix Rain Background', tag: 'Effect', icon: 'fa-code', run: () => {
-            const m = toggleMatrixMode();
-            showToast(m === 'matrix' ? 'Matrix mode enabled' : 'Network topology restored');
+        { label: 'Terminal: Run Nmap Port Scan', tag: 'CLI', icon: 'fa-radar', run: () => {
+            document.getElementById('interactive-terminal')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            runTerminalCommand('nmap');
         }},
+        { label: 'Terminal: Run NOC Traceroute', tag: 'CLI', icon: 'fa-route', run: () => {
+            document.getElementById('interactive-terminal')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            runTerminalCommand('traceroute');
+        }},
+        { label: 'Terminal: Expand Fullscreen Console', tag: 'CLI', icon: 'fa-expand', run: () => toggleTerminalExpand(true) },
+        ...Object.entries(themeLabels).map(([key, label]) => ({
+            label: `Theme: ${label}`,
+            tag: 'Color',
+            icon: 'fa-palette',
+            run: () => applyTheme(key, true, true)
+        })),
+        ...Object.entries(BG_MODE_META).map(([key, meta]) => ({
+            label: `Visual Mode: ${meta.label}`,
+            tag: 'Effect',
+            icon: meta.icon,
+            run: () => applyBackgroundMode(key, null, true)
+        })),
         { label: 'Open Project: BARTER', tag: 'Project', icon: 'fa-exchange-alt', run: () => openProjectModal('barter') },
         { label: 'Open Project: SHOPPER', tag: 'Project', icon: 'fa-calculator', run: () => openProjectModal('shopper') },
         { label: 'Open Project: ONUDAAN', tag: 'Project', icon: 'fa-qrcode', run: () => openProjectModal('onudaan') },
@@ -751,7 +1178,11 @@
     }
 
     function getVisibleCmdItems() {
-        return cmdItems.filter(item => viewerThemeSwitchEnabled || item.tag !== 'Color');
+        return cmdItems.filter(item => {
+            if (!viewerThemeSwitchEnabled && item.tag === 'Color') return false;
+            if (!viewerModeSwitchEnabled && item.tag === 'Effect') return false;
+            return true;
+        });
     }
 
     function openCmdPalette() {
@@ -817,24 +1248,33 @@
                 openCmdPalette();
             }
         } else if (e.key === 'Escape') {
+            if (terminalWindow?.classList.contains('is-expanded')) toggleTerminalExpand(false);
             if (cmdBackdrop?.classList.contains('open')) closeCmdPalette();
             if (projectModal?.classList.contains('open')) closeProjectModal();
             if (cvModal?.classList.contains('open')) closeCvModal();
+            closeThemePopover();
             closeMobileMenu();
         }
     });
 
     /* ======================================================================
-       9. Interactive Hero Terminal (CLI + History + Tab Autocomplete)
+       9. Advanced Interactive Hero Terminal (Virtual FS + Cyber/NOC Tools)
        ====================================================================== */
+    const terminalWindow = document.getElementById('interactive-terminal');
     const terminalOutput = document.getElementById('terminal-output');
     const terminalForm = document.getElementById('terminal-form');
     const terminalInput = document.getElementById('terminal-input');
+    const terminalGhost = document.getElementById('terminal-ghost');
+    const terminalInputPrompt = document.getElementById('terminal-input-prompt');
     const terminalClearBtn = document.getElementById('terminal-clear-btn');
+    const terminalExpandBtn = document.getElementById('terminal-expand-btn');
     const terminalChips = document.querySelectorAll('.term-chip');
 
     const commandHistory = [];
     let historyCursor = -1;
+    let currentDir = '~';
+    let activeStreamTimers = [];
+    const terminalBootTime = Date.now();
 
     const sectionAliases = {
         home: '#home',
@@ -847,17 +1287,216 @@
     };
 
     const availableCommands = [
-        'help', 'neofetch', 'whoami', 'skills', 'experience', 'education',
-        'projects', 'open', 'cv', 'resume', 'theme', 'awards', 'languages',
-        'contact', 'social', 'goto', 'matrix', 'ping', 'date', 'clear'
+        'help', 'neofetch', 'whoami', 'nmap', 'scan', 'traceroute', 'cidr',
+        'htop', 'netstat', 'whois', 'hash', 'base64', 'b64', 'banner',
+        'ls', 'll', 'pwd', 'cd', 'cat', 'tree', 'skills', 'experience',
+        'education', 'projects', 'open', 'cv', 'resume', 'theme', 'mode',
+        'matrix', 'awards', 'languages', 'contact', 'social', 'goto',
+        'ping', 'history', 'date', 'uptime', 'sudo', 'clear'
     ];
+
+    function toggleTerminalExpand(forceState = null) {
+        if (!terminalWindow) return;
+        const next = forceState === null ? !terminalWindow.classList.contains('is-expanded') : Boolean(forceState);
+        terminalWindow.classList.toggle('is-expanded', next);
+        const icon = terminalExpandBtn?.querySelector('i');
+        if (icon) {
+            icon.className = next ? 'fas fa-compress' : 'fas fa-expand';
+        }
+        terminalExpandBtn?.setAttribute('title', next ? 'Collapse terminal (Esc)' : 'Expand terminal');
+        document.body.style.overflow = next ? 'hidden' : '';
+        if (next) setTimeout(() => terminalInput?.focus(), 60);
+    }
+
+    terminalExpandBtn?.addEventListener('click', () => toggleTerminalExpand());
+
+    function getPromptString() {
+        return `guest@khaled:${currentDir}$`;
+    }
+
+    function updatePromptUi() {
+        if (terminalInputPrompt) terminalInputPrompt.textContent = getPromptString();
+    }
+
+    function abortRunningStreams(silent = false) {
+        if (!activeStreamTimers.length) return false;
+        activeStreamTimers.forEach(id => clearTimeout(id));
+        activeStreamTimers = [];
+        if (!silent) {
+            appendTerminalEntry(null, `<div class="term-warn">^C Process terminated by user.</div>`);
+        }
+        return true;
+    }
+
+    function streamTerminalLines(rawCmd, lines, delayMs = 155) {
+        abortRunningStreams(true);
+        if (!terminalOutput) return;
+
+        const cmdLine = document.createElement('div');
+        cmdLine.className = 'term-line';
+        cmdLine.innerHTML = `<span class="term-prompt">${escapeHtml(getPromptString())}</span> <span class="term-cmd">${escapeHtml(rawCmd)}</span>`;
+        terminalOutput.appendChild(cmdLine);
+
+        const block = document.createElement('div');
+        block.className = 'term-block';
+        terminalOutput.appendChild(block);
+        terminalOutput.scrollTop = terminalOutput.scrollHeight;
+
+        lines.forEach((html, idx) => {
+            const id = setTimeout(() => {
+                const row = document.createElement('div');
+                row.innerHTML = html;
+                block.appendChild(row);
+                terminalOutput.scrollTop = terminalOutput.scrollHeight;
+                if (idx === lines.length - 1) activeStreamTimers = [];
+            }, idx * delayMs);
+            activeStreamTimers.push(id);
+        });
+    }
+
+    function getVirtualFilesystem() {
+        const email = liveCmsData?.contact?.email || 'khaledbinarob@gmail.com';
+        const phone = liveCmsData?.contact?.phone || '+880 1608-253426';
+        const loc = liveCmsData?.contact?.location || 'Ashulia, Savar, Dhaka (1349)';
+        const projItems = liveCmsData?.projects?.items || Object.entries(projectDetails).map(([id, p]) => ({
+            id,
+            title: p.title,
+            subtitle: p.subtitle,
+            summary: p.description,
+            tech: p.tech,
+            url: p.github
+        }));
+
+        const projectsDir = {};
+        projItems.forEach((p) => {
+            const slug = String(p.id || p.title || 'project').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+            projectsDir[`${slug}.md`] = `# ${p.title} — ${p.subtitle || ''}\nStack : ${(p.tech || []).join(', ')}\nURL   : ${p.url || 'N/A'}\n\n${p.description || p.summary || ''}`;
+        });
+
+        const stack = (liveCmsData?.skills?.coreStack || ['Winbox', 'Wireshark', 'Burp Suite', 'Nmap', 'MERN', 'Linux', 'SQA']).join(', ');
+
+        return {
+            'README.md': `# Khaled Bin A. Rob\nRole      : Software Tester (SQA) @ BornoSoft | 3.5+ yrs NOC Ops\nEducation : B.Sc. in SWE (Cyber Security Major) @ DIU\nLocation  : ${loc}\nFocus     : Penetration Testing, Network Security, DevOps & Full-Stack\n\nTip: Run 'nmap', 'traceroute', 'cidr 192.168.10.45/26', or 'cv'.`,
+            'profile.json': JSON.stringify({
+                name: 'Khaled Bin A. Rob',
+                role: 'Software Tester @ BornoSoft',
+                nocExperience: '3.5+ years',
+                degree: 'B.Sc. SWE (Cyber Security) @ DIU',
+                theme: activeThemeName,
+                visualEngine: canvasMode,
+                status: 'ONLINE'
+            }, null, 2),
+            'skills.yml': `noc_networking:\n  - Winbox, OLT Config, Billing Server, Cisco Packet Tracer, Nmap\ncybersecurity:\n  - Wireshark, Burp Suite, SQLmap, Nikto, Autopsy, Metasploit, OWASP Top 10\nengineering_sqa:\n  - ${stack}`,
+            'certs.txt': `[CERT] Cybersecurity & Ethical Hacking — Ostad\n[CERT] Intro to Hacking & Bug Bounty — Ostad\n[HONOR] Idea Poster Presentation — Data Science Club, DIU\n[HONOR] Robo Soccer Competition — BUET Robotics Club`,
+            'contact.vcard': `BEGIN:VCARD\nFN:Khaled Bin A. Rob\nEMAIL:${email}\nTEL:${phone}\nADR:${loc}\nURL:https://khaledbinarob.onrender.com/\nEND:VCARD`,
+            'Khaled_Bin_A_Rob_CV.pdf': '__CV_BINARY__',
+            '.secret': '__HONEYPOT__',
+            'projects': projectsDir
+        };
+    }
+
+    function calculateCidr(cidrInput) {
+        const clean = String(cidrInput || '192.168.10.45/26').trim();
+        const match = clean.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/);
+        if (!match) return null;
+        const octets = match.slice(1, 5).map(Number);
+        const prefix = Number(match[5]);
+        if (octets.some(o => o < 0 || o > 255) || prefix < 0 || prefix > 32) return null;
+
+        const ipInt = (((octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3]) >>> 0);
+        const maskInt = prefix === 0 ? 0 : ((0xffffffff << (32 - prefix)) >>> 0);
+        const wildcardInt = (~maskInt) >>> 0;
+        const networkInt = (ipInt & maskInt) >>> 0;
+        const broadcastInt = (networkInt | wildcardInt) >>> 0;
+
+        const toIp = (n) => `${(n >>> 24) & 255}.${(n >>> 16) & 255}.${(n >>> 8) & 255}.${n & 255}`;
+        const totalAddrs = Math.pow(2, 32 - prefix);
+        const usableHosts = prefix >= 31 ? (prefix === 32 ? 1 : 2) : Math.max(0, totalAddrs - 2);
+        const firstHost = prefix >= 31 ? networkInt : (networkInt + 1) >>> 0;
+        const lastHost = prefix >= 31 ? broadcastInt : (broadcastInt - 1) >>> 0;
+
+        let ipClass = 'A';
+        if (octets[0] >= 128 && octets[0] <= 191) ipClass = 'B';
+        else if (octets[0] >= 192 && octets[0] <= 223) ipClass = 'C';
+        else if (octets[0] >= 224 && octets[0] <= 239) ipClass = 'D (Multicast)';
+        else if (octets[0] >= 240) ipClass = 'E (Reserved)';
+
+        const isPrivate =
+            octets[0] === 10 ||
+            (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) ||
+            (octets[0] === 192 && octets[1] === 168);
+
+        return {
+            input: `${toIp(ipInt)}/${prefix}`,
+            network: `${toIp(networkInt)}/${prefix}`,
+            broadcast: toIp(broadcastInt),
+            netmask: toIp(maskInt),
+            wildcard: toIp(wildcardInt),
+            range: `${toIp(firstHost)} — ${toIp(lastHost)}`,
+            usable: usableHosts.toLocaleString(),
+            scope: isPrivate ? 'RFC1918 Private' : (octets[0] === 127 ? 'Loopback' : 'Public Routable'),
+            ipClass
+        };
+    }
+
+    function getAutocompleteSuggestion(rawVal) {
+        if (!rawVal) return '';
+        const lower = rawVal.toLowerCase();
+        const parts = rawVal.split(/\s+/);
+
+        if (parts.length === 1 && !rawVal.endsWith(' ')) {
+            const match = availableCommands.find(c => c.startsWith(lower));
+            return match && match !== lower ? match : '';
+        }
+
+        const cmd = parts[0].toLowerCase();
+        const partialArg = parts.slice(1).join(' ').toLowerCase();
+
+        let candidates = [];
+        if (cmd === 'open') candidates = Object.keys(projectDetails);
+        else if (cmd === 'goto') candidates = Object.keys(sectionAliases);
+        else if (cmd === 'theme' && viewerThemeSwitchEnabled) candidates = Object.keys(themeLabels);
+        else if (cmd === 'mode' && viewerModeSwitchEnabled) candidates = Object.keys(BG_MODE_META);
+        else if (cmd === 'cat') {
+            const vfs = getVirtualFilesystem();
+            if (currentDir === '~/projects') {
+                candidates = Object.keys(vfs.projects);
+            } else {
+                candidates = [
+                    ...Object.keys(vfs).filter(k => k !== 'projects' && !k.startsWith('.')),
+                    ...Object.keys(vfs.projects).map(f => `projects/${f}`)
+                ];
+            }
+        } else if (cmd === 'cd') {
+            candidates = currentDir === '~/projects' ? ['..', '~'] : ['projects', '~'];
+        } else if (cmd === 'base64' || cmd === 'b64') {
+            candidates = ['encode ', 'decode '];
+        } else if (cmd === 'cv' || cmd === 'resume') {
+            candidates = ['download'];
+        }
+
+        const found = candidates.find(c => c.toLowerCase().startsWith(partialArg));
+        if (!found) return '';
+        return `${parts[0]} ${found}`;
+    }
+
+    function updateGhostHint() {
+        if (!terminalGhost || !terminalInput) return;
+        const val = terminalInput.value;
+        const suggestion = getAutocompleteSuggestion(val);
+        if (suggestion && suggestion.toLowerCase().startsWith(val.toLowerCase()) && suggestion.length > val.length) {
+            terminalGhost.textContent = val + suggestion.slice(val.length);
+        } else {
+            terminalGhost.textContent = '';
+        }
+    }
 
     function appendTerminalEntry(rawCmd, htmlContent) {
         if (!terminalOutput) return;
         if (rawCmd !== null) {
             const cmdLine = document.createElement('div');
             cmdLine.className = 'term-line';
-            cmdLine.innerHTML = `<span class="term-prompt">guest@khaled:~$</span> <span class="term-cmd">${escapeHtml(rawCmd)}</span>`;
+            cmdLine.innerHTML = `<span class="term-prompt">${escapeHtml(getPromptString())}</span> <span class="term-cmd">${escapeHtml(rawCmd)}</span>`;
             terminalOutput.appendChild(cmdLine);
         }
 
@@ -871,35 +1510,56 @@
         terminalOutput.scrollTop = terminalOutput.scrollHeight;
     }
 
-    function runTerminalCommand(rawInput) {
+    function renderAsciiBar(pct, widthChars = 16) {
+        const filled = Math.round((pct / 100) * widthChars);
+        return `[${'█'.repeat(filled)}${'░'.repeat(Math.max(0, widthChars - filled))}] ${pct}%`;
+    }
+
+    async function runTerminalCommand(rawInput) {
         const trimmed = rawInput.trim();
         if (!trimmed) return;
 
         commandHistory.push(trimmed);
         historyCursor = commandHistory.length;
+        updateGhostHint();
 
         const parts = trimmed.split(/\s+/);
         const cmd = parts[0].toLowerCase();
-        const arg = parts.slice(1).join(' ').toLowerCase();
+        const rawArg = parts.slice(1).join(' ');
+        const arg = rawArg.toLowerCase();
 
         switch (cmd) {
             case 'help':
                 appendTerminalEntry(trimmed, `
-                    <div class="term-highlight">Available Commands:</div>
-                    <div class="term-grid-row"><span class="term-key">neofetch</span><span>System &amp; developer specs card</span></div>
-                    <div class="term-grid-row"><span class="term-key">whoami</span><span>Profile overview &amp; status</span></div>
-                    <div class="term-grid-row"><span class="term-key">cv / resume</span><span>Preview CV (or run <span class="term-highlight">cv download</span>)</span></div>
-                    <div class="term-grid-row"><span class="term-key">theme &lt;name&gt;</span><span>Switch theme: red, green, blue</span></div>
-                    <div class="term-grid-row"><span class="term-key">skills</span><span>Technical stack &amp; specializations</span></div>
-                    <div class="term-grid-row"><span class="term-key">experience</span><span>BornoSoft &amp; Explore Online ISP</span></div>
-                    <div class="term-grid-row"><span class="term-key">education</span><span>DIU B.Sc. SWE &amp; Haziganj Degree College</span></div>
-                    <div class="term-grid-row"><span class="term-key">projects</span><span>Featured builds (or <span class="term-highlight">open barter</span>)</span></div>
-                    <div class="term-grid-row"><span class="term-key">languages</span><span>5 spoken languages (CEFR levels)</span></div>
-                    <div class="term-grid-row"><span class="term-key">awards</span><span>DIU &amp; BUET competition honors</span></div>
-                    <div class="term-grid-row"><span class="term-key">contact</span><span>Email, phone &amp; location</span></div>
-                    <div class="term-grid-row"><span class="term-key">goto &lt;sec&gt;</span><span>Navigate to any section</span></div>
-                    <div class="term-grid-row"><span class="term-key">matrix</span><span>Toggle Matrix Rain background mode</span></div>
-                    <div class="term-grid-row"><span class="term-key">ping / clear</span><span>Status telemetry or clear console</span></div>
+                    <div class="term-highlight">Core Portfolio Commands:</div>
+                    <div class="term-grid-row"><span class="term-key">neofetch</span><span>System specs &amp; engineer card</span></div>
+                    <div class="term-grid-row"><span class="term-key">whoami / whois</span><span>Identity card or domain registry dossier</span></div>
+                    <div class="term-grid-row"><span class="term-key">cv [download]</span><span>Preview CV modal or trigger instant PDF download</span></div>
+                    <div class="term-grid-row"><span class="term-key">projects / open</span><span>List builds or run <span class="term-highlight">open barter</span></span></div>
+                    <div class="term-grid-row"><span class="term-key">skills / awards</span><span>Tech stack, certs &amp; competition honors</span></div>
+                    <div class="term-grid-row"><span class="term-key">experience</span><span>BornoSoft (SQA) &amp; Explore Online ISP (NOC)</span></div>
+                    <div class="term-grid-row"><span class="term-key">education</span><span>DIU B.Sc. SWE (Cyber Security) &amp; HSC</span></div>
+                    <div class="term-grid-row"><span class="term-key">contact / goto</span><span>Contact details or jump (<span class="term-highlight">goto projects</span>)</span></div>
+                    <div class="term-highlight" style="margin-top:8px;">Advanced Cyber &amp; NOC Lab Tools:</div>
+                    <div class="term-grid-row"><span class="term-key">nmap [target]</span><span>Live animated port &amp; security posture scan</span></div>
+                    <div class="term-grid-row"><span class="term-key">traceroute</span><span>Animated 6-hop BGP/NOC packet trace</span></div>
+                    <div class="term-grid-row"><span class="term-key">cidr &lt;ip/pfx&gt;</span><span>Real IPv4 subnet calculator (<span class="term-highlight">cidr 10.0.0.1/24</span>)</span></div>
+                    <div class="term-grid-row"><span class="term-key">hash &lt;text&gt;</span><span>Live Web Crypto SHA-256 &amp; SHA-1 digest</span></div>
+                    <div class="term-grid-row"><span class="term-key">b64 enc/dec</span><span>Base64 encoder &amp; decoder (<span class="term-highlight">b64 encode hi</span>)</span></div>
+                    <div class="term-grid-row"><span class="term-key">htop / netstat</span><span>Live system telemetry &amp; skill load meters</span></div>
+                    <div class="term-grid-row"><span class="term-key">ls / cd / cat</span><span>Virtual Linux filesystem (<span class="term-highlight">cat README.md</span>, <span class="term-highlight">tree</span>)</span></div>
+                    <div class="term-info" style="margin-top:6px;">Shortcuts: <span class="term-highlight">Tab</span> autocomplete &bull; <span class="term-highlight">&uarr;/&darr;</span> history &bull; <span class="term-highlight">Ctrl+L</span> clear &bull; <span class="term-highlight">Ctrl+C</span> abort</div>
+                `);
+                break;
+
+            case 'banner':
+                appendTerminalEntry(trimmed, `
+                    <pre class="term-pre"> _  ___   _    _    _     _____ ____    ____   ___  ____
+| |/ / | | |  / \\  | |   | ____|  _ \\  |  _ \\ / _ \\| __ )
+| ' /| |_| | / _ \\ | |   |  _| | | | | | |_) | | | |  _ \\
+| . \\|  _  |/ ___ \\| |___| |___| |_| |_|  _ &lt;| |_| | |_) |
+|_|\\_\\_| |_/_/   \\_\\_____|_____|____/(_)_| \\_\\\\___/|____/
+    [ NOC OPERATIONS // SQA // CYBER SECURITY // MERN ]</pre>
                 `);
                 break;
 
@@ -910,29 +1570,249 @@
 | ' / | |_) | Role    : NOC Ops &amp; SQA Tester @ BornoSoft
 | . \\ |  _ &lt;  Degree  : B.Sc. SWE (Cyber Security) @ DIU
 |_|\\_\\|_| \\_\\ Exp     : 3.5+ yrs ISP Network Ops
+              Theme   : ${escapeHtml(themeLabels[activeThemeName] || activeThemeName)}
+              Visual  : ${escapeHtml(BG_MODE_META[canvasMode]?.label || canvasMode)}
               Stack   : MERN, C, Linux, SQA, Security
-              Focus   : Pentesting, DevOps &amp; AI
-              Resume  : Khaled_Bin_A_Rob_CV.pdf</pre>
+              Resume  : ${escapeHtml(CV_DOWNLOAD_NAME)}</pre>
                 `);
                 break;
+
+            case 'nmap':
+            case 'scan': {
+                const target = rawArg.replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 48) || 'khaledbinarob.onrender.com';
+                streamTerminalLines(trimmed, [
+                    `<span class="term-info">Starting Nmap 7.95 ( https://nmap.org ) — scanning <span class="term-highlight">${escapeHtml(target)}</span></span>`,
+                    `<span class="term-info">Initiating SYN Stealth Scan against ${escapeHtml(target)} [6 ports]...</span>`,
+                    `<div class="term-table-row"><span class="term-key">PORT</span><span class="term-key">STATE</span><span class="term-key">SERVICE / CAPABILITY</span></div>`,
+                    `<div class="term-table-row"><span class="term-highlight">22/tcp</span><span class="term-ok">open</span><span>ssh-noc (MikroTik Winbox, OLT, ISP Ops)</span></div>`,
+                    `<div class="term-table-row"><span class="term-highlight">80/tcp</span><span class="term-ok">open</span><span>http-mern (React, Node.js, Express, MongoDB)</span></div>`,
+                    `<div class="term-table-row"><span class="term-highlight">443/tcp</span><span class="term-ok">open</span><span>https-tls13 (Hardened Portfolio &amp; /admin CMS)</span></div>`,
+                    `<div class="term-table-row"><span class="term-highlight">8080/tcp</span><span class="term-ok">open</span><span>sqa-runner (Functional, Regression &amp; API QA)</span></div>`,
+                    `<div class="term-table-row"><span class="term-highlight">8443/tcp</span><span class="term-ok">open</span><span>sec-lab (Burp Suite, Wireshark, OWASP Top 10)</span></div>`,
+                    `<div class="term-table-row"><span class="term-highlight">9090/tcp</span><span class="term-ok">open</span><span>devops-metrics (Linux, CI/CD, Upstash Redis)</span></div>`,
+                    `<span class="term-ok">[OK] Nmap done: 1 IP address (1 host up) — 0 critical CVEs found.</span>`
+                ], 140);
+                break;
+            }
+
+            case 'traceroute': {
+                const dest = rawArg.replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 48) || 'khaledbinarob.onrender.com';
+                streamTerminalLines(trimmed, [
+                    `<span class="term-info">traceroute to <span class="term-highlight">${escapeHtml(dest)}</span>, 6 hops max, 60 byte packets</span>`,
+                    `<span class="term-info"> 1  visitor-gateway.local (192.168.1.1)       <span class="term-ok">1.42 ms</span>  1.18 ms</span>`,
+                    `<span class="term-info"> 2  bdix-edge-rtr01.dhaka.net (103.4.145.1)   <span class="term-ok">6.84 ms</span>  6.51 ms</span>`,
+                    `<span class="term-info"> 3  explore-isp-noc.core (10.35.0.12)         <span class="term-ok">11.20 ms</span> 10.95 ms [3.5+ yrs NOC]</span>`,
+                    `<span class="term-info"> 4  bornosoft-sqa-lab.savar (10.88.4.2)       <span class="term-ok">14.63 ms</span> 14.12 ms [SQA Active]</span>`,
+                    `<span class="term-info"> 5  diu-cybersec-swe.edu (172.16.23.90)       <span class="term-ok">18.04 ms</span> 17.88 ms [B.Sc. SWE]</span>`,
+                    `<span class="term-ok"> 6  ${escapeHtml(dest)} [TLS 1.3]  21.37 ms — Trace complete (0% loss).</span>`
+                ], 190);
+                break;
+            }
+
+            case 'cidr': {
+                const res = calculateCidr(rawArg || '192.168.10.45/26');
+                if (!res) {
+                    appendTerminalEntry(trimmed, `<div class="term-warn">Usage: cidr &lt;ipv4/prefix&gt; &mdash; Example: <span class="term-highlight">cidr 192.168.10.45/26</span> or <span class="term-highlight">cidr 10.0.0.1/22</span></div>`);
+                } else {
+                    appendTerminalEntry(trimmed, `
+                        <div class="term-highlight">IPv4 CIDR Subnet Analysis (${escapeHtml(res.input)}):</div>
+                        <div class="term-grid-row"><span class="term-key">Network ID</span><span class="term-ok">${escapeHtml(res.network)}</span></div>
+                        <div class="term-grid-row"><span class="term-key">Subnet Mask</span><span>${escapeHtml(res.netmask)}</span></div>
+                        <div class="term-grid-row"><span class="term-key">Wildcard</span><span>${escapeHtml(res.wildcard)}</span></div>
+                        <div class="term-grid-row"><span class="term-key">Broadcast</span><span>${escapeHtml(res.broadcast)}</span></div>
+                        <div class="term-grid-row"><span class="term-key">Host Range</span><span class="term-highlight">${escapeHtml(res.range)}</span></div>
+                        <div class="term-grid-row"><span class="term-key">Usable Hosts</span><span>${escapeHtml(res.usable)} &nbsp;(${escapeHtml(res.scope)}, Class ${escapeHtml(res.ipClass)})</span></div>
+                    `);
+                }
+                break;
+            }
+
+            case 'hash': {
+                if (!rawArg) {
+                    appendTerminalEntry(trimmed, `<div class="term-warn">Usage: hash &lt;text&gt; &mdash; Example: <span class="term-highlight">hash khaled-noc-sec</span></div>`);
+                    break;
+                }
+                if (window.crypto?.subtle) {
+                    const bytes = new TextEncoder().encode(rawArg);
+                    const [sha256Buf, sha1Buf] = await Promise.all([
+                        crypto.subtle.digest('SHA-256', bytes),
+                        crypto.subtle.digest('SHA-1', bytes)
+                    ]);
+                    const toHex = (buf) => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+                    appendTerminalEntry(trimmed, `
+                        <div class="term-highlight">Cryptographic Digest for "${escapeHtml(rawArg)}":</div>
+                        <div class="term-grid-row"><span class="term-key">SHA-256</span><span class="term-ok" style="word-break:break-all;">${toHex(sha256Buf)}</span></div>
+                        <div class="term-grid-row"><span class="term-key">SHA-1</span><span class="term-info" style="word-break:break-all;">${toHex(sha1Buf)}</span></div>
+                    `);
+                } else {
+                    appendTerminalEntry(trimmed, `<div class="term-warn">Web Crypto requires HTTPS or localhost.</div>`);
+                }
+                break;
+            }
+
+            case 'base64':
+            case 'b64': {
+                const sub = (parts[1] || '').toLowerCase();
+                const payload = parts.slice(2).join(' ');
+                if (!payload || !['encode', 'enc', 'decode', 'dec'].includes(sub)) {
+                    appendTerminalEntry(trimmed, `<div class="term-warn">Usage: b64 &lt;encode|decode&gt; &lt;text&gt; &mdash; Example: <span class="term-highlight">b64 encode Hello NOC</span></div>`);
+                    break;
+                }
+                try {
+                    if (sub === 'encode' || sub === 'enc') {
+                        const encoded = btoa(unescape(encodeURIComponent(payload)));
+                        appendTerminalEntry(trimmed, `<div class="term-ok">[ENCODED] <span class="term-highlight" style="word-break:break-all;">${escapeHtml(encoded)}</span></div>`);
+                    } else {
+                        const decoded = decodeURIComponent(escape(atob(payload)));
+                        appendTerminalEntry(trimmed, `<div class="term-ok">[DECODED] <span class="term-highlight" style="word-break:break-all;">${escapeHtml(decoded)}</span></div>`);
+                    }
+                } catch {
+                    appendTerminalEntry(trimmed, `<div class="term-err">[ERR] Invalid Base64 input string.</div>`);
+                }
+                break;
+            }
+
+            case 'htop':
+            case 'netstat':
+            case 'uptime': {
+                const upSec = Math.max(1, Math.floor((Date.now() - terminalBootTime) / 1000));
+                const conn = navigator.connection || {};
+                const netDesc = conn.effectiveType ? `${conn.effectiveType.toUpperCase()} (${conn.rtt || '?'}ms RTT)` : 'Broadband / Active';
+                const screenDesc = `${window.innerWidth}x${window.innerHeight} @ ${window.devicePixelRatio || 1}x`;
+                appendTerminalEntry(trimmed, `
+                    <div class="term-highlight">NOC Live Telemetry &amp; Capability Load:</div>
+                    <div class="term-meter-row"><span class="term-meter-label">NOC &amp; Routing</span><span class="term-meter-bar">${renderAsciiBar(95)}</span></div>
+                    <div class="term-meter-row"><span class="term-meter-label">SQA &amp; QA Ops</span><span class="term-meter-bar">${renderAsciiBar(92)}</span></div>
+                    <div class="term-meter-row"><span class="term-meter-label">Cyber Security</span><span class="term-meter-bar">${renderAsciiBar(88)}</span></div>
+                    <div class="term-meter-row"><span class="term-meter-label">MERN Stack</span><span class="term-meter-bar">${renderAsciiBar(86)}</span></div>
+                    <div class="term-meter-row"><span class="term-meter-label">DevOps &amp; AI</span><span class="term-meter-bar">${renderAsciiBar(82)}</span></div>
+                    <div class="term-info" style="margin-top:6px;">
+                        Session: <span class="term-ok">${upSec}s</span> &bull;
+                        Viewport: <span class="term-highlight">${escapeHtml(screenDesc)}</span> &bull;
+                        Link: <span class="term-ok">${escapeHtml(netDesc)}</span> &bull;
+                        Engine: <span class="term-highlight">${escapeHtml(BG_MODE_META[canvasMode]?.label || canvasMode)}</span>
+                    </div>
+                `);
+                break;
+            }
+
+            case 'whois':
+                appendTerminalEntry(trimmed, `
+                    <div class="term-highlight">WHOIS Record: khaledbinarob.onrender.com</div>
+                    <div class="term-grid-row"><span class="term-key">Registrant</span><span>Khaled Bin A. Rob</span></div>
+                    <div class="term-grid-row"><span class="term-key">Organization</span><span>BornoSoft (SQA) / Daffodil International University (SWE)</span></div>
+                    <div class="term-grid-row"><span class="term-key">Location</span><span>Ashulia, Savar, Dhaka-1349, Bangladesh (BD)</span></div>
+                    <div class="term-grid-row"><span class="term-key">Hosting</span><span>Render Cloud + Upstash Redis CMS</span></div>
+                    <div class="term-grid-row"><span class="term-key">Status</span><span class="term-ok">ACTIVE // VERIFIED // OPEN_FOR_WORK</span></div>
+                `);
+                break;
+
+            case 'pwd':
+                appendTerminalEntry(trimmed, `<div class="term-info">/home/khaled${currentDir === '~/projects' ? '/projects' : ''}</div>`);
+                break;
+
+            case 'ls':
+            case 'll': {
+                const vfs = getVirtualFilesystem();
+                const showAll = arg.includes('-a') || cmd === 'll';
+                if (currentDir === '~/projects') {
+                    const files = Object.keys(vfs.projects).map(f => `<span class="term-highlight">${escapeHtml(f)}</span>`).join(' &nbsp; ');
+                    appendTerminalEntry(trimmed, `<div class="term-info">${files || '(empty)'}</div>`);
+                } else {
+                    const entries = Object.keys(vfs)
+                        .filter(k => showAll || !k.startsWith('.'))
+                        .map(k => k === 'projects'
+                            ? `<span class="term-ok">projects/</span>`
+                            : (k.endsWith('.pdf') ? `<span class="term-warn">${escapeHtml(k)}</span>` : `<span class="term-highlight">${escapeHtml(k)}</span>`))
+                        .join(' &nbsp; ');
+                    appendTerminalEntry(trimmed, `<div class="term-info">${entries}</div><div class="term-info" style="font-size:0.74rem;opacity:0.78;">Tip: Try <span class="term-highlight">cat README.md</span>, <span class="term-highlight">cat profile.json</span>, or <span class="term-highlight">cd projects</span></div>`);
+                }
+                break;
+            }
+
+            case 'tree': {
+                const vfs = getVirtualFilesystem();
+                const pFiles = Object.keys(vfs.projects);
+                const treeLines = [
+                    '.',
+                    '├── README.md',
+                    '├── profile.json',
+                    '├── skills.yml',
+                    '├── certs.txt',
+                    '├── contact.vcard',
+                    '├── Khaled_Bin_A_Rob_CV.pdf',
+                    '└── projects/'
+                ];
+                pFiles.forEach((f, i) => {
+                    treeLines.push(`    ${i === pFiles.length - 1 ? '└──' : '├──'} ${f}`);
+                });
+                appendTerminalEntry(trimmed, `<pre class="term-pre">${escapeHtml(treeLines.join('\n'))}</pre>`);
+                break;
+            }
+
+            case 'cd': {
+                if (!arg || arg === '~' || arg === '/' || (arg === '..' && currentDir === '~/projects')) {
+                    currentDir = '~';
+                    updatePromptUi();
+                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Moved to /home/khaled</div>`);
+                } else if (arg === 'projects' || arg === 'projects/' || arg === './projects') {
+                    currentDir = '~/projects';
+                    updatePromptUi();
+                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Moved to /home/khaled/projects (run <span class="term-highlight">ls</span>)</div>`);
+                } else {
+                    appendTerminalEntry(trimmed, `<div class="term-err">cd: no such directory: ${escapeHtml(rawArg)}</div>`);
+                }
+                break;
+            }
+
+            case 'cat': {
+                if (!rawArg) {
+                    appendTerminalEntry(trimmed, `<div class="term-warn">Usage: cat &lt;filename&gt; &mdash; Example: <span class="term-highlight">cat README.md</span></div>`);
+                    break;
+                }
+                const vfs = getVirtualFilesystem();
+                let content = null;
+                if (currentDir === '~/projects') {
+                    content = vfs.projects[rawArg] || vfs.projects[`${rawArg}.md`];
+                } else if (rawArg.startsWith('projects/')) {
+                    const subFile = rawArg.slice('projects/'.length);
+                    content = vfs.projects[subFile] || vfs.projects[`${subFile}.md`];
+                } else {
+                    content = vfs[rawArg];
+                }
+
+                if (content === '__CV_BINARY__') {
+                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Binary PDF detected &mdash; launching CV Viewer...</div>`);
+                    openCvModal();
+                } else if (content === '__HONEYPOT__') {
+                    appendTerminalEntry(trimmed, `<div class="term-err">[IDS ALERT] Honeyfile '.secret' triggered! Recon logged — nice try, ethical hacker ;)</div>`);
+                } else if (typeof content === 'string') {
+                    appendTerminalEntry(trimmed, `<pre class="term-pre">${escapeHtml(content)}</pre>`);
+                } else if (content && typeof content === 'object') {
+                    appendTerminalEntry(trimmed, `<div class="term-err">cat: ${escapeHtml(rawArg)}: Is a directory (use <span class="term-highlight">cd ${escapeHtml(rawArg)}</span>)</div>`);
+                } else {
+                    appendTerminalEntry(trimmed, `<div class="term-err">cat: ${escapeHtml(rawArg)}: No such file (run <span class="term-highlight">ls</span>)</div>`);
+                }
+                break;
+            }
 
             case 'whoami':
                 appendTerminalEntry(trimmed, `
                     <div class="term-ok">Khaled Bin A. Rob</div>
                     <div class="term-info">NOC Professional (3.5+ yrs) &bull; Software Tester @ BornoSoft &bull; B.Sc. SWE @ DIU</div>
-                    <div class="term-info">Location: Ashulia, Savar, Dhaka (1349)</div>
+                    <div class="term-info">Location: ${escapeHtml(liveCmsData?.contact?.location || 'Ashulia, Savar, Dhaka (1349)')}</div>
                 `);
                 break;
 
             case 'cv':
             case 'resume':
                 if (arg === 'download' || arg === '-d') {
-                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Initiating PDF download: ${CV_DOWNLOAD_NAME}...</div>`);
+                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Initiating PDF download: ${escapeHtml(CV_DOWNLOAD_NAME)}...</div>`);
                     triggerCvDownload();
                 } else {
                     appendTerminalEntry(trimmed, `
                         <div class="term-ok">[OK] Opening interactive CV preview...</div>
-                        <div class="term-info">Direct file: <a class="term-link" href="${CV_URL}" download="${CV_DOWNLOAD_NAME}">${CV_DOWNLOAD_NAME}</a> (or run <span class="term-highlight">cv download</span>)</div>
+                        <div class="term-info">Direct file: <a class="term-link" href="${escapeHtml(CV_URL)}" download="${escapeHtml(CV_DOWNLOAD_NAME)}">${escapeHtml(CV_DOWNLOAD_NAME)}</a> (or run <span class="term-highlight">cv download</span>)</div>
                     `);
                     openCvModal();
                 }
@@ -940,14 +1820,30 @@
 
             case 'theme':
                 if (!viewerThemeSwitchEnabled) {
-                    appendTerminalEntry(trimmed, `<div class="term-warn">[LOCKED] Theme selection is controlled by the site administrator.</div>`);
+                    appendTerminalEntry(trimmed, `<div class="term-warn">[LOCKED] Theme selection is controlled by the site administrator. Active: <span class="term-highlight">${escapeHtml(themeLabels[activeThemeName] || activeThemeName)}</span>.</div>`);
                 } else if (themeLabels[arg]) {
                     applyTheme(arg, true, true);
-                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Active theme updated to ${themeLabels[arg]}.</div>`);
+                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Active theme updated to ${escapeHtml(themeLabels[arg])}.</div>`);
                 } else {
-                    appendTerminalEntry(trimmed, `<div class="term-warn">Usage: theme &lt;red | green | blue&gt;</div>`);
+                    appendTerminalEntry(trimmed, `<div class="term-warn">Usage: theme &lt;${Object.keys(themeLabels).join(' | ')}&gt;</div>`);
                 }
                 break;
+
+            case 'mode':
+            case 'matrix': {
+                const targetMode = cmd === 'matrix'
+                    ? (canvasMode === 'matrix' ? 'topology' : 'matrix')
+                    : arg;
+                if (!viewerModeSwitchEnabled) {
+                    appendTerminalEntry(trimmed, `<div class="term-warn">[LOCKED] Visual background mode is controlled by the site administrator. Active: <span class="term-highlight">${escapeHtml(BG_MODE_META[canvasMode]?.label || canvasMode)}</span>.</div>`);
+                } else if (BG_MODE_META[targetMode]) {
+                    applyBackgroundMode(targetMode, null, true);
+                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Visual background switched to ${escapeHtml(BG_MODE_META[targetMode].label)}.</div>`);
+                } else {
+                    appendTerminalEntry(trimmed, `<div class="term-warn">Usage: mode &lt;${Object.keys(BG_MODE_META).join(' | ')}&gt;</div>`);
+                }
+                break;
+            }
 
             case 'skills':
                 appendTerminalEntry(trimmed, `
@@ -993,7 +1889,7 @@
                     appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Opening project dossier: ${escapeHtml(arg.toUpperCase())}...</div>`);
                     openProjectModal(arg);
                 } else {
-                    appendTerminalEntry(trimmed, `<div class="term-warn">Usage: open &lt;barter | shopper | onudaan&gt;</div>`);
+                    appendTerminalEntry(trimmed, `<div class="term-warn">Usage: open &lt;${Object.keys(projectDetails).join(' | ')}&gt;</div>`);
                 }
                 break;
 
@@ -1008,7 +1904,7 @@
 
             case 'languages':
                 appendTerminalEntry(trimmed, `
-                    <div class="term-info">Bangla [C2 Native] &bull; English [C1 Pro] &bull; Arabic [B2 Working] &bull; Hindi [B1] &bull; Urdu [B1]</div>
+                    <div class="term-info">Bangla [Native] &bull; English [Fluent] &bull; Arabic [Working] &bull; Hindi [Conversational] &bull; Urdu [Conversational]</div>
                 `);
                 break;
 
@@ -1037,34 +1933,38 @@
 
             case 'goto':
                 if (sectionAliases[arg]) {
+                    if (terminalWindow?.classList.contains('is-expanded')) toggleTerminalExpand(false);
                     const targetEl = document.querySelector(sectionAliases[arg]);
                     if (targetEl) {
                         targetEl.scrollIntoView({ behavior: 'smooth' });
                         appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Navigating to ${escapeHtml(sectionAliases[arg])}...</div>`);
                     }
                 } else {
-                    appendTerminalEntry(trimmed, `<div class="term-warn">Usage: goto &lt;home | about | services | skills | projects | contact&gt;</div>`);
+                    appendTerminalEntry(trimmed, `<div class="term-warn">Usage: goto &lt;home | about | services | projects | skills | contact&gt;</div>`);
                 }
                 break;
 
-            case 'matrix': {
-                const mode = toggleMatrixMode();
-                if (mode === 'matrix') {
-                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Matrix Rain activated. Run <span class="term-highlight">matrix</span> again to restore Network Topology.</div>`);
-                    showToast('Matrix mode enabled');
-                } else {
-                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Network Constellation topology restored.</div>`);
-                    showToast('Network topology restored');
-                }
+            case 'ping': {
+                const startMs = performance.now();
+                let rtt = '1.12';
+                try {
+                    if (location.protocol !== 'file:') {
+                        await fetch('/healthz', { cache: 'no-store' });
+                        rtt = (performance.now() - startMs).toFixed(1);
+                    }
+                } catch { /* fallback */ }
+                appendTerminalEntry(trimmed, `
+                    <div class="term-info">PING khaledbinarob.onrender.com: 56 data bytes</div>
+                    <div class="term-ok">64 bytes from server: icmp_seq=0 ttl=64 time=${escapeHtml(rtt)} ms</div>
+                    <div class="term-highlight">--- 0% packet loss | NOC status: ONLINE ---</div>
+                `);
                 break;
             }
 
-            case 'ping':
-                appendTerminalEntry(trimmed, `
-                    <div class="term-info">PING khaled.rob (127.0.0.1): 56 data bytes</div>
-                    <div class="term-ok">64 bytes from khaled.rob: icmp_seq=0 ttl=64 time=1.12 ms</div>
-                    <div class="term-highlight">--- 0% packet loss | NOC status: ONLINE ---</div>
-                `);
+            case 'history':
+                appendTerminalEntry(trimmed, commandHistory.slice(-15).map((h, i) =>
+                    `<div class="term-info"><span class="term-key" style="min-width:30px;">${i + 1}</span> ${escapeHtml(h)}</div>`
+                ).join(''));
                 break;
 
             case 'date':
@@ -1072,14 +1972,11 @@
                 break;
 
             case 'sudo':
-                appendTerminalEntry(trimmed, `<div class="term-err">[ACCESS DENIED] guest is not in the sudoers file. Nice try, pentester ;)</div>`);
-                break;
-
-            case 'ls':
-                appendTerminalEntry(trimmed, `<div class="term-info">Khaled_Bin_A_Rob_CV.pdf &nbsp; about.md &nbsp; skills.json &nbsp; projects/ &nbsp; contact.enc</div>`);
+                appendTerminalEntry(trimmed, `<div class="term-err">[ACCESS DENIED] guest is not in the sudoers file. This incident will be reported to Khaled ;)</div>`);
                 break;
 
             case 'clear':
+                abortRunningStreams(true);
                 if (terminalOutput) {
                     terminalOutput.innerHTML = `<div class="term-info">[OK] Console cleared. Type <span class="term-highlight">help</span> for commands.</div>`;
                 }
@@ -1095,26 +1992,46 @@
         if (!terminalInput) return;
         const value = terminalInput.value;
         terminalInput.value = '';
+        updateGhostHint();
         runTerminalCommand(value);
     });
 
+    terminalInput?.addEventListener('input', updateGhostHint);
+
     terminalInput?.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
+            e.preventDefault();
+            runTerminalCommand('clear');
+            return;
+        }
+        if (e.ctrlKey && e.key.toLowerCase() === 'c') {
+            e.preventDefault();
+            if (!abortRunningStreams(false) && terminalInput.value) {
+                appendTerminalEntry(terminalInput.value + '^C', '');
+                terminalInput.value = '';
+                updateGhostHint();
+            }
+            return;
+        }
         if (e.key === 'ArrowUp') {
             e.preventDefault();
             if (!commandHistory.length) return;
             historyCursor = Math.max(0, historyCursor - 1);
             terminalInput.value = commandHistory[historyCursor];
+            updateGhostHint();
         } else if (e.key === 'ArrowDown') {
             e.preventDefault();
             if (!commandHistory.length) return;
             historyCursor = Math.min(commandHistory.length, historyCursor + 1);
             terminalInput.value = commandHistory[historyCursor] || '';
-        } else if (e.key === 'Tab') {
-            e.preventDefault();
-            const partial = terminalInput.value.trim().toLowerCase();
-            if (!partial) return;
-            const match = availableCommands.find(c => c.startsWith(partial));
-            if (match) terminalInput.value = match;
+            updateGhostHint();
+        } else if (e.key === 'Tab' || (e.key === 'ArrowRight' && terminalInput.selectionStart === terminalInput.value.length && terminalGhost?.textContent)) {
+            const suggestion = getAutocompleteSuggestion(terminalInput.value);
+            if (suggestion && suggestion.length > terminalInput.value.length) {
+                e.preventDefault();
+                terminalInput.value = suggestion;
+                updateGhostHint();
+            }
         }
     });
 
@@ -1507,7 +2424,6 @@
             const adminTheme = themeLabels[data.meta.defaultTheme] ? data.meta.defaultTheme : 'blue';
 
             if (!allowSwitch) {
-                // Admin controls viewer theme directly -> always apply Admin's theme
                 applyTheme(adminTheme, false, false);
             } else {
                 const urlTheme = new URLSearchParams(window.location.search).get('theme')?.toLowerCase();
@@ -1521,6 +2437,12 @@
                     applyTheme(adminTheme, false, false);
                 }
             }
+
+            // Admin-controlled Background Visual Mode & Intensity (Visitor access locked unless allowed)
+            viewerModeSwitchEnabled = Boolean(data.meta.allowViewerModeSwitch);
+            const adminBgMode = BG_MODE_META[data.meta.backgroundMode] ? data.meta.backgroundMode : 'topology';
+            const adminBgIntensity = INTENSITY_FACTORS[data.meta.backgroundIntensity] ? data.meta.backgroundIntensity : 'balanced';
+            applyBackgroundMode(adminBgMode, adminBgIntensity, false);
         }
 
         // 2. Section Visibility Toggles

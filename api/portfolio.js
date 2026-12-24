@@ -38,9 +38,21 @@ export async function PUT(request) {
         }
 
         const incoming = body.data && typeof body.data === 'object' ? body.data : body;
-        // Validate allowed theme
-        if (incoming.meta?.defaultTheme && !['red', 'green', 'blue'].includes(incoming.meta.defaultTheme)) {
-            incoming.meta.defaultTheme = 'blue';
+        // Validate allowed themes, background modes & intensity
+        const VALID_THEMES = new Set(['blue', 'green', 'red', 'cyan', 'purple', 'amber', 'orange', 'pink', 'teal', 'slate']);
+        const VALID_BG_MODES = new Set(['topology', 'matrix', 'radar', 'packets', 'hexgrid', 'constellation', 'minimal']);
+        const VALID_INTENSITIES = new Set(['subtle', 'balanced', 'intense']);
+
+        if (incoming.meta) {
+            if (incoming.meta.defaultTheme && !VALID_THEMES.has(incoming.meta.defaultTheme)) {
+                incoming.meta.defaultTheme = 'blue';
+            }
+            if (incoming.meta.backgroundMode && !VALID_BG_MODES.has(incoming.meta.backgroundMode)) {
+                incoming.meta.backgroundMode = 'topology';
+            }
+            if (incoming.meta.backgroundIntensity && !VALID_INTENSITIES.has(incoming.meta.backgroundIntensity)) {
+                incoming.meta.backgroundIntensity = 'balanced';
+            }
         }
 
         const saved = await savePortfolioData(incoming);

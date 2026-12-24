@@ -403,13 +403,46 @@
         if (drawerTouchStartX - endX > 60) closeMobileSidebar();
     }, { passive: true });
 
+    const ADMIN_THEME_META = {
+        blue:   { label: 'Sapphire Blue',  bg: '#050914' },
+        green:  { label: 'Emerald Matrix', bg: '#040b08' },
+        red:    { label: 'Crimson Red',    bg: '#0c0507' },
+        cyan:   { label: 'Arctic Cyan',    bg: '#040a0e' },
+        purple: { label: 'Cyber Violet',   bg: '#080512' },
+        amber:  { label: 'Solar Amber',    bg: '#0c0904' },
+        orange: { label: 'Blaze Orange',   bg: '#0d0704' },
+        pink:   { label: 'Neon Magenta',   bg: '#0d050b' },
+        teal:   { label: 'Deep Teal',      bg: '#040b0b' },
+        slate:  { label: 'Stealth Mono',   bg: '#07090d' }
+    };
+
+    const ADMIN_MODE_LABELS = {
+        topology: 'Network Topology',
+        matrix: 'Matrix Rain',
+        radar: 'SOC Threat Radar',
+        packets: 'Live Packet Flow',
+        hexgrid: 'Cyber Hex Mesh',
+        constellation: 'Orbital Starfield',
+        minimal: 'Stealth Static'
+    };
+
     function applyAdminTheme(theme) {
-        const valid = ['red', 'green', 'blue'].includes(theme) ? theme : 'blue';
+        const valid = ADMIN_THEME_META[theme] ? theme : 'blue';
         document.documentElement.setAttribute('data-theme', valid);
-        const themeBg = { blue: '#050914', green: '#040b08', red: '#0c0507' }[valid];
-        $('admin-theme-color-meta')?.setAttribute('content', themeBg);
+        $('admin-theme-color-meta')?.setAttribute('content', ADMIN_THEME_META[valid].bg);
         document.querySelectorAll('.theme-choice[data-pick-theme]').forEach((btn) => {
             btn.classList.toggle('active', btn.dataset.pickTheme === valid);
+        });
+    }
+
+    function applyAdminVisualModeUi(mode, intensity) {
+        const validMode = ADMIN_MODE_LABELS[mode] ? mode : 'topology';
+        const validInt = ['subtle', 'balanced', 'intense'].includes(intensity) ? intensity : 'balanced';
+        document.querySelectorAll('.mode-choice[data-pick-mode]').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.pickMode === validMode);
+        });
+        document.querySelectorAll('[data-pick-intensity]').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.pickIntensity === validInt);
         });
     }
 
@@ -446,11 +479,34 @@
 
     document.querySelectorAll('.theme-choice[data-pick-theme]').forEach((btn) => {
         btn.addEventListener('click', () => {
+            if (!portfolioData) return;
             const theme = btn.dataset.pickTheme;
             portfolioData.meta.defaultTheme = theme;
             applyAdminTheme(theme);
             markDirty(true);
             renderOverview();
+        });
+    });
+
+    document.querySelectorAll('.mode-choice[data-pick-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!portfolioData) return;
+            const mode = btn.dataset.pickMode;
+            portfolioData.meta.backgroundMode = mode;
+            applyAdminVisualModeUi(mode, portfolioData.meta.backgroundIntensity || 'balanced');
+            markDirty(true);
+            renderOverview();
+            showToast(`Background engine set to ${ADMIN_MODE_LABELS[mode]} — click Save & Publish.`);
+        });
+    });
+
+    document.querySelectorAll('[data-pick-intensity]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!portfolioData) return;
+            const intensity = btn.dataset.pickIntensity;
+            portfolioData.meta.backgroundIntensity = intensity;
+            applyAdminVisualModeUi(portfolioData.meta.backgroundMode || 'topology', intensity);
+            markDirty(true);
         });
     });
 
@@ -462,6 +518,18 @@
             portfolioData.meta.allowViewerThemeSwitch
                 ? 'Viewer theme switcher enabled — click Save & Publish.'
                 : 'Viewer theme locked to Admin selection — click Save & Publish.'
+        );
+    });
+
+    $('toggle-viewer-mode-switch')?.addEventListener('change', (e) => {
+        if (!portfolioData) return;
+        portfolioData.meta.allowViewerModeSwitch = Boolean(e.target.checked);
+        markDirty(true);
+        renderOverview();
+        showToast(
+            portfolioData.meta.allowViewerModeSwitch
+                ? 'Visitors can now preview modes — click Save & Publish.'
+                : 'Background mode locked to Admin only — click Save & Publish.'
         );
     });
 
@@ -509,7 +577,8 @@
 
     function renderOverview() {
         const unread = messagesData.filter(m => !m.read).length;
-        const themeName = { red: 'Crimson Red', green: 'Emerald Green', blue: 'Sapphire Blue' }[portfolioData.meta?.defaultTheme || 'blue'];
+        const themeName = ADMIN_THEME_META[portfolioData.meta?.defaultTheme || 'blue']?.label || 'Sapphire Blue';
+        const modeName = ADMIN_MODE_LABELS[portfolioData.meta?.backgroundMode || 'topology'] || 'Network Topology';
 
         $('overview-kpis').innerHTML = `
             <div class="kpi-card glass">
@@ -528,9 +597,9 @@
                 <div class="kpi-sub">${messagesData.length} total visitor messages</div>
             </div>
             <div class="kpi-card glass">
-                <div class="kpi-top"><span>ACTIVE THEME</span><i class="fas fa-palette"></i></div>
-                <div class="kpi-num" style="font-size:1.3rem;padding-top:6px;">${esc(themeName)}</div>
-                <div class="kpi-sub">${portfolioData.meta?.allowViewerThemeSwitch ? 'Viewers can switch' : 'Locked by Admin'}</div>
+                <div class="kpi-top"><span>THEME &amp; VISUALS</span><i class="fas fa-wand-magic-sparkles"></i></div>
+                <div class="kpi-num" style="font-size:1.18rem;padding-top:6px;">${esc(themeName)}</div>
+                <div class="kpi-sub">${esc(modeName)} &bull; ${portfolioData.meta?.allowViewerModeSwitch ? 'Viewer unlocked' : 'Admin locked'}</div>
             </div>
         `;
 
@@ -559,6 +628,14 @@
         if (viewerToggle) {
             viewerToggle.checked = Boolean(portfolioData.meta?.allowViewerThemeSwitch);
         }
+        const modeToggle = $('toggle-viewer-mode-switch');
+        if (modeToggle) {
+            modeToggle.checked = Boolean(portfolioData.meta?.allowViewerModeSwitch);
+        }
+        applyAdminVisualModeUi(
+            portfolioData.meta?.backgroundMode || 'topology',
+            portfolioData.meta?.backgroundIntensity || 'balanced'
+        );
 
         const grid = $('section-toggles-grid');
         grid.innerHTML = SECTION_TOGGLE_LABELS.map(({ key, label }) => {

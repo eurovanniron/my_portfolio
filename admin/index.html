@@ -248,8 +248,8 @@
                                 </button>
                                 <button type="button" class="quick-tile" data-jump="site">
                                     <i class="fas fa-palette"></i>
-                                    <strong>Theme &amp; Sections</strong>
-                                    <span>Control Red / Green / Blue theme</span>
+                                    <strong>Themes &amp; Visual Modes</strong>
+                                    <span>10 colors &amp; 7 live cyber modes</span>
                                 </button>
                             </div>
                         </div>
@@ -356,34 +356,156 @@
 
                         <div class="panel-card glass">
                             <div class="panel-head">
-                                <h3><i class="fas fa-palette"></i> Default Portfolio Color Theme</h3>
+                                <h3><i class="fas fa-palette"></i> Portfolio Color Theme (10 Palettes)</h3>
                             </div>
-                            <p class="sub mb-16">Choose the default theme visitors see first (Red, Green, or Blue).</p>
+                            <p class="sub mb-16">Pick any signature palette — previews live here and applies across your site + background engine.</p>
                             <div class="theme-picker-grid" id="admin-theme-picker">
-                                <button type="button" class="theme-choice" data-pick-theme="red">
-                                    <span class="swatch swatch-red"></span>
-                                    <strong>Crimson Red</strong>
-                                    <small>Tactical Red &amp; Rose</small>
-                                </button>
-                                <button type="button" class="theme-choice" data-pick-theme="green">
-                                    <span class="swatch swatch-green"></span>
-                                    <strong>Emerald Green</strong>
-                                    <small>Cyber Emerald &amp; Mint</small>
-                                </button>
                                 <button type="button" class="theme-choice" data-pick-theme="blue">
                                     <span class="swatch swatch-blue"></span>
                                     <strong>Sapphire Blue</strong>
-                                    <small>Midnight Cobalt &amp; Sky</small>
+                                    <small>Midnight Cobalt</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="green">
+                                    <span class="swatch swatch-green"></span>
+                                    <strong>Emerald Matrix</strong>
+                                    <small>Cyber Green</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="red">
+                                    <span class="swatch swatch-red"></span>
+                                    <strong>Crimson Red</strong>
+                                    <small>Red Team Ops</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="cyan">
+                                    <span class="swatch swatch-cyan"></span>
+                                    <strong>Arctic Cyan</strong>
+                                    <small>SOC Telemetry</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="purple">
+                                    <span class="swatch swatch-purple"></span>
+                                    <strong>Cyber Violet</strong>
+                                    <small>Quantum Neon</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="amber">
+                                    <span class="swatch swatch-amber"></span>
+                                    <strong>Solar Amber</strong>
+                                    <small>Retro Gold Ops</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="orange">
+                                    <span class="swatch swatch-orange"></span>
+                                    <strong>Blaze Orange</strong>
+                                    <small>Thermal Flame</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="pink">
+                                    <span class="swatch swatch-pink"></span>
+                                    <strong>Neon Magenta</strong>
+                                    <small>Synthwave Pulse</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="teal">
+                                    <span class="swatch swatch-teal"></span>
+                                    <strong>Deep Teal</strong>
+                                    <small>Fiber Ocean</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="slate">
+                                    <span class="swatch swatch-slate"></span>
+                                    <strong>Stealth Mono</strong>
+                                    <small>Executive Silver</small>
                                 </button>
                             </div>
 
                             <label class="toggle-row viewer-theme-toggle mt-12">
                                 <div>
-                                    <strong>Allow Viewers to Switch Theme</strong>
-                                    <small class="toggle-hint">When OFF, visitors always see your chosen theme above and the public switcher is hidden.</small>
+                                    <strong>Allow Viewers to Switch Color Theme</strong>
+                                    <small class="toggle-hint">When OFF, visitors always see your chosen theme above and the public palette switcher is hidden.</small>
                                 </div>
                                 <span class="switch">
                                     <input type="checkbox" id="toggle-viewer-theme-switch">
+                                    <span class="slider"></span>
+                                </span>
+                            </label>
+
+                            <div class="divider"></div>
+                            <div class="panel-head">
+                                <h3><i class="fas fa-wand-magic-sparkles"></i> Background Visual Engine (Admin Controlled)</h3>
+                            </div>
+                            <p class="sub mb-16">Control the live animated background visitors experience across your portfolio.</p>
+                            <div class="mode-picker-grid" id="admin-mode-picker">
+                                <button type="button" class="mode-choice" data-pick-mode="topology">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-diagram-project"></i></span>
+                                        <span class="mode-choice-tag">NOC Mesh</span>
+                                    </div>
+                                    <strong>Network Topology</strong>
+                                    <small>Router nodes, live packet pulses &amp; interactive links.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-mode="matrix">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-code"></i></span>
+                                        <span class="mode-choice-tag">Hacker</span>
+                                    </div>
+                                    <strong>Matrix Rain</strong>
+                                    <small>Multi-depth falling cyber, hex &amp; katakana streams.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-mode="radar">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-satellite-dish"></i></span>
+                                        <span class="mode-choice-tag">CyberSec</span>
+                                    </div>
+                                    <strong>SOC Threat Radar</strong>
+                                    <small>Rotating sonar sweep illuminating live IP blips.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-mode="packets">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-wave-square"></i></span>
+                                        <span class="mode-choice-tag">Fiber Ops</span>
+                                    </div>
+                                    <strong>Live Packet Flow</strong>
+                                    <small>High-speed ISP backbone traffic lanes &amp; TLS/BGP tags.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-mode="hexgrid">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-shield-halved"></i></span>
+                                        <span class="mode-choice-tag">Firewall</span>
+                                    </div>
+                                    <strong>Cyber Hex Mesh</strong>
+                                    <small>Honeycomb security grid with scan waves &amp; cursor glow.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-mode="constellation">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-meteor"></i></span>
+                                        <span class="mode-choice-tag">Pro Clean</span>
+                                    </div>
+                                    <strong>Orbital Starfield</strong>
+                                    <small>Calm deep-space telemetry arcs &amp; crisp parallax.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-mode="minimal">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-moon"></i></span>
+                                        <span class="mode-choice-tag">Minimal</span>
+                                    </div>
+                                    <strong>Stealth Static</strong>
+                                    <small>Zero canvas motion &mdash; ultra-clean dark glass only.</small>
+                                </button>
+                            </div>
+
+                            <div class="intensity-bar">
+                                <div>
+                                    <strong>Visual Intensity</strong>
+                                    <small>Adjust animation density &amp; brightness</small>
+                                </div>
+                                <div class="seg-control" id="admin-intensity-picker">
+                                    <button type="button" class="seg-btn" data-pick-intensity="subtle">Subtle</button>
+                                    <button type="button" class="seg-btn active" data-pick-intensity="balanced">Balanced</button>
+                                    <button type="button" class="seg-btn" data-pick-intensity="intense">High Energy</button>
+                                </div>
+                            </div>
+
+                            <label class="toggle-row viewer-theme-toggle mt-12">
+                                <div>
+                                    <strong>Allow Viewers to Change Background Mode</strong>
+                                    <small class="toggle-hint">Recommended OFF &mdash; locks background mode to your choice above (disables terminal &amp; palette mode switching).</small>
+                                </div>
+                                <span class="switch">
+                                    <input type="checkbox" id="toggle-viewer-mode-switch">
                                     <span class="slider"></span>
                                 </span>
                             </label>
