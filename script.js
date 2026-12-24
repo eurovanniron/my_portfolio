@@ -185,7 +185,6 @@
 
     const canvas = document.getElementById('bg-canvas');
     const ctx = canvas?.getContext ? canvas.getContext('2d') : null;
-    const termModeBadge = document.getElementById('terminal-mode-badge');
 
     let canvasMode = BG_MODE_META[window.__BOOT_BG_MODE__] ? window.__BOOT_BG_MODE__ : 'topology';
     let bgIntensity = INTENSITY_FACTORS[window.__BOOT_BG_INTENSITY__] ? window.__BOOT_BG_INTENSITY__ : 'balanced';
@@ -697,11 +696,6 @@
         canvasMode = nextMode;
         bgIntensity = nextIntensity;
 
-        if (termModeBadge) {
-            termModeBadge.textContent = BG_MODE_META[canvasMode].badge;
-            termModeBadge.title = `Active Visual Engine: ${BG_MODE_META[canvasMode].label}`;
-        }
-
         if (ctx) {
             if (modeChanged || intensityChanged) {
                 ctx.clearRect(0, 0, width, height);
@@ -739,8 +733,6 @@
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(initCanvas, 150);
         });
-    } else if (termModeBadge) {
-        termModeBadge.textContent = BG_MODE_META[canvasMode]?.badge || 'STEALTH';
     }
 
     /* ======================================================================
@@ -865,24 +857,223 @@
     }
 
     /* ======================================================================
-       5. Desktop Cursor Glow & Card Spotlight Tracking
+       5. Admin-Controlled Desktop Cursor Themes & Card Spotlight Tracking
+       Themes: aura | cyber-ring | crosshair | neon-trail | terminal-block | native
        ====================================================================== */
-    if (!prefersReducedMotion && window.matchMedia('(pointer: fine)').matches) {
-        const glow = document.createElement('div');
-        glow.className = 'cursor-glow';
-        glow.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(glow);
+    const VALID_CURSOR_THEMES = new Set(['aura', 'cyber-ring', 'crosshair', 'neon-trail', 'terminal-block', 'native']);
+    let activeCursorTheme = VALID_CURSOR_THEMES.has(window.__BOOT_CURSOR_THEME__) ? window.__BOOT_CURSOR_THEME__ : 'aura';
+
+    const isTouchOnlyDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const canUseCustomCursor = !prefersReducedMotion && !isTouchOnlyDevice;
+    let cursorGlowEl = null;
+    let cursorLayerEl = null;
+    let cursorOuterEl = null;
+    let cursorDotEl = null;
+    let cursorCrossEl = null;
+    let cursorTermEl = null;
+    let trailCanvas = null;
+    let trailCtx = null;
+    let trailParticles = [];
+    let cursorRafId = null;
+    let smoothX = -999;
+    let smoothY = -999;
+    let mouseVisible = false;
+
+    function resizeTrailCanvas() {
+        if (!trailCanvas || !trailCtx) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        trailCanvas.width = Math.floor(window.innerWidth * dpr);
+        trailCanvas.height = Math.floor(window.innerHeight * dpr);
+        trailCanvas.style.width = `${window.innerWidth}px`;
+        trailCanvas.style.height = `${window.innerHeight}px`;
+        trailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function ensureCursorDom() {
+        if (!canUseCustomCursor || cursorLayerEl) return;
+
+        cursorGlowEl = document.createElement('div');
+        cursorGlowEl.className = 'cursor-glow';
+        cursorGlowEl.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(cursorGlowEl);
+
+        trailCanvas = document.createElement('canvas');
+        trailCanvas.className = 'cursor-trail-canvas';
+        trailCanvas.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(trailCanvas);
+        trailCtx = trailCanvas.getContext('2d');
+        resizeTrailCanvas();
+        window.addEventListener('resize', resizeTrailCanvas);
+
+        cursorLayerEl = document.createElement('div');
+        cursorLayerEl.className = 'cursor-layer';
+        cursorLayerEl.setAttribute('aria-hidden', 'true');
+        cursorLayerEl.innerHTML = `
+            <div class="cursor-ring-outer" style="opacity:0"></div>
+            <div class="cursor-ring-dot" style="opacity:0"></div>
+            <div class="cursor-crosshair" style="opacity:0"><span class="cursor-crosshair-ring"></span></div>
+            <div class="cursor-term-block" style="opacity:0"><span>&gt;_</span><span class="ctb-caret"></span></div>
+        `;
+        document.body.appendChild(cursorLayerEl);
+
+        cursorOuterEl = cursorLayerEl.querySelector('.cursor-ring-outer');
+        cursorDotEl = cursorLayerEl.querySelector('.cursor-ring-dot');
+        cursorCrossEl = cursorLayerEl.querySelector('.cursor-crosshair');
+        cursorTermEl = cursorLayerEl.querySelector('.cursor-term-block');
+    }
+
+    function setCursorHoverState(isHovering) {
+        cursorOuterEl?.classList.toggle('is-hover', isHovering);
+        cursorCrossEl?.classList.toggle('is-hover', isHovering);
+        cursorTermEl?.classList.toggle('is-hover', isHovering);
+    }
+
+    function spawnClickRipple(x, y) {
+        if (!canUseCustomCursor) return;
+        if (!['cyber-ring', 'crosshair', 'neon-trail', 'terminal-block'].includes(activeCursorTheme)) return;
+        const rip = document.createElement('span');
+        rip.className = 'cursor-click-ripple';
+        rip.style.left = `${x}px`;
+        rip.style.top = `${y}px`;
+        document.body.appendChild(rip);
+        setTimeout(() => rip.remove(), 460);
+    }
+
+    function animateCursorLoop() {
+        if (!canUseCustomCursor || activeCursorTheme === 'native') {
+            cursorRafId = null;
+            return;
+        }
+
+        if (!document.hidden) {
+            if (mouseVisible) {
+                smoothX += (pointer.x - smoothX) * 0.2;
+                smoothY += (pointer.y - smoothY) * 0.2;
+
+                if (activeCursorTheme === 'cyber-ring' && cursorOuterEl) {
+                    cursorOuterEl.style.transform = `translate3d(${smoothX.toFixed(1)}px, ${smoothY.toFixed(1)}px, 0)`;
+                } else if (activeCursorTheme === 'terminal-block' && cursorTermEl) {
+                    cursorTermEl.style.transform = `translate3d(${smoothX.toFixed(1)}px, ${smoothY.toFixed(1)}px, 0)`;
+                }
+            }
+
+            if (activeCursorTheme === 'neon-trail' && trailCtx) {
+                trailCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                for (let i = trailParticles.length - 1; i >= 0; i--) {
+                    const p = trailParticles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life -= 0.038;
+                    p.size *= 0.96;
+                    if (p.life <= 0.02) {
+                        trailParticles.splice(i, 1);
+                        continue;
+                    }
+                    const col = p.secondary ? themeRgb.secondary : themeRgb.primary;
+                    trailCtx.fillStyle = `rgba(${col}, ${(p.life * 0.85).toFixed(3)})`;
+                    trailCtx.beginPath();
+                    trailCtx.arc(p.x, p.y, Math.max(0.8, p.size), 0, Math.PI * 2);
+                    trailCtx.fill();
+                }
+            }
+        }
+
+        cursorRafId = requestAnimationFrame(animateCursorLoop);
+    }
+
+    function applyCursorTheme(themeName) {
+        const next = VALID_CURSOR_THEMES.has(themeName) ? themeName : 'aura';
+        activeCursorTheme = next;
+
+        if (!canUseCustomCursor) return;
+        ensureCursorDom();
+
+        const hideNative = next === 'cyber-ring' || next === 'crosshair';
+        document.documentElement.classList.toggle('custom-cursor-hide', hideNative);
+
+        if (cursorGlowEl) cursorGlowEl.style.display = next === 'aura' ? 'block' : 'none';
+        if (trailCanvas) {
+            trailCanvas.style.display = next === 'neon-trail' ? 'block' : 'none';
+            if (next !== 'neon-trail' && trailCtx) {
+                trailParticles = [];
+                trailCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            }
+        }
+
+        if (cursorOuterEl) cursorOuterEl.style.display = next === 'cyber-ring' ? 'block' : 'none';
+        if (cursorDotEl) cursorDotEl.style.display = next === 'cyber-ring' ? 'block' : 'none';
+        if (cursorCrossEl) cursorCrossEl.style.display = next === 'crosshair' ? 'block' : 'none';
+        if (cursorTermEl) cursorTermEl.style.display = next === 'terminal-block' ? 'inline-flex' : 'none';
+
+        if (['cyber-ring', 'neon-trail', 'terminal-block'].includes(next)) {
+            if (!cursorRafId) cursorRafId = requestAnimationFrame(animateCursorLoop);
+        } else if (cursorRafId) {
+            cancelAnimationFrame(cursorRafId);
+            cursorRafId = null;
+        }
+    }
+
+    if (canUseCustomCursor) {
+        applyCursorTheme(activeCursorTheme);
+
+        const interactiveSel = 'a, button, [role="button"], .term-chip, .filter-btn, .tab-btn, .project-card, input[type="submit"], label.toggle-row';
 
         document.addEventListener('mousemove', (e) => {
             pointer.x = e.clientX;
             pointer.y = e.clientY;
-            glow.style.left = `${e.clientX}px`;
-            glow.style.top = `${e.clientY}px`;
+            if (!mouseVisible) {
+                mouseVisible = true;
+                smoothX = e.clientX;
+                smoothY = e.clientY;
+                if (cursorOuterEl) cursorOuterEl.style.opacity = '1';
+                if (cursorDotEl) cursorDotEl.style.opacity = '1';
+                if (cursorCrossEl) cursorCrossEl.style.opacity = '1';
+                if (cursorTermEl) cursorTermEl.style.opacity = '1';
+            }
+
+            if (activeCursorTheme === 'aura' && cursorGlowEl) {
+                cursorGlowEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+            } else if (activeCursorTheme === 'cyber-ring' && cursorDotEl) {
+                cursorDotEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+            } else if (activeCursorTheme === 'crosshair' && cursorCrossEl) {
+                cursorCrossEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+            } else if (activeCursorTheme === 'neon-trail') {
+                for (let k = 0; k < 2; k++) {
+                    trailParticles.push({
+                        x: e.clientX + (Math.random() - 0.5) * 4,
+                        y: e.clientY + (Math.random() - 0.5) * 4,
+                        vx: (Math.random() - 0.5) * 1.1,
+                        vy: (Math.random() - 0.5) * 1.1,
+                        size: 2.2 + Math.random() * 2.6,
+                        life: 1,
+                        secondary: Math.random() > 0.45
+                    });
+                }
+                if (trailParticles.length > 75) trailParticles.splice(0, trailParticles.length - 75);
+            }
+
+            setCursorHoverState(Boolean(e.target?.closest?.(interactiveSel)));
         }, { passive: true });
+
+        document.addEventListener('mousedown', (e) => {
+            cursorOuterEl?.classList.add('is-down');
+            cursorCrossEl?.classList.add('is-down');
+            spawnClickRipple(e.clientX, e.clientY);
+        });
+
+        document.addEventListener('mouseup', () => {
+            cursorOuterEl?.classList.remove('is-down');
+            cursorCrossEl?.classList.remove('is-down');
+        });
 
         document.addEventListener('mouseleave', () => {
             pointer.x = -9999;
             pointer.y = -9999;
+            mouseVisible = false;
+            if (cursorOuterEl) cursorOuterEl.style.opacity = '0';
+            if (cursorDotEl) cursorDotEl.style.opacity = '0';
+            if (cursorCrossEl) cursorCrossEl.style.opacity = '0';
+            if (cursorTermEl) cursorTermEl.style.opacity = '0';
         });
 
         document.querySelectorAll('.spotlight-card').forEach((card) => {
@@ -1383,7 +1574,6 @@
                 nocExperience: '3.5+ years',
                 degree: 'B.Sc. SWE (Cyber Security) @ DIU',
                 theme: activeThemeName,
-                visualEngine: canvasMode,
                 status: 'ONLINE'
             }, null, 2),
             'skills.yml': `noc_networking:\n  - Winbox, OLT Config, Billing Server, Cisco Packet Tracer, Nmap\ncybersecurity:\n  - Wireshark, Burp Suite, SQLmap, Nikto, Autopsy, Metasploit, OWASP Top 10\nengineering_sqa:\n  - ${stack}`,
@@ -1571,7 +1761,6 @@
 | . \\ |  _ &lt;  Degree  : B.Sc. SWE (Cyber Security) @ DIU
 |_|\\_\\|_| \\_\\ Exp     : 3.5+ yrs ISP Network Ops
               Theme   : ${escapeHtml(themeLabels[activeThemeName] || activeThemeName)}
-              Visual  : ${escapeHtml(BG_MODE_META[canvasMode]?.label || canvasMode)}
               Stack   : MERN, C, Linux, SQA, Security
               Resume  : ${escapeHtml(CV_DOWNLOAD_NAME)}</pre>
                 `);
@@ -1689,8 +1878,7 @@
                     <div class="term-info" style="margin-top:6px;">
                         Session: <span class="term-ok">${upSec}s</span> &bull;
                         Viewport: <span class="term-highlight">${escapeHtml(screenDesc)}</span> &bull;
-                        Link: <span class="term-ok">${escapeHtml(netDesc)}</span> &bull;
-                        Engine: <span class="term-highlight">${escapeHtml(BG_MODE_META[canvasMode]?.label || canvasMode)}</span>
+                        Link: <span class="term-ok">${escapeHtml(netDesc)}</span>
                     </div>
                 `);
                 break;
@@ -2438,11 +2626,12 @@
                 }
             }
 
-            // Admin-controlled Background Visual Mode & Intensity (Visitor access locked unless allowed)
+            // Admin-controlled Background Visual Mode, Intensity & Cursor Theme
             viewerModeSwitchEnabled = Boolean(data.meta.allowViewerModeSwitch);
             const adminBgMode = BG_MODE_META[data.meta.backgroundMode] ? data.meta.backgroundMode : 'topology';
             const adminBgIntensity = INTENSITY_FACTORS[data.meta.backgroundIntensity] ? data.meta.backgroundIntensity : 'balanced';
             applyBackgroundMode(adminBgMode, adminBgIntensity, false);
+            applyCursorTheme(data.meta.cursorTheme || 'aura');
         }
 
         // 2. Section Visibility Toggles

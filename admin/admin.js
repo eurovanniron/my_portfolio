@@ -426,6 +426,15 @@
         minimal: 'Stealth Static'
     };
 
+    const ADMIN_CURSOR_LABELS = {
+        aura: 'Ambient Glow',
+        'cyber-ring': 'Cyber Magnetic Ring',
+        crosshair: 'Tactical Crosshair',
+        'neon-trail': 'Neon Particle Trail',
+        'terminal-block': 'Hacker Block',
+        native: 'System Native'
+    };
+
     function applyAdminTheme(theme) {
         const valid = ADMIN_THEME_META[theme] ? theme : 'blue';
         document.documentElement.setAttribute('data-theme', valid);
@@ -435,14 +444,18 @@
         });
     }
 
-    function applyAdminVisualModeUi(mode, intensity) {
+    function applyAdminVisualModeUi(mode, intensity, cursorTheme) {
         const validMode = ADMIN_MODE_LABELS[mode] ? mode : 'topology';
         const validInt = ['subtle', 'balanced', 'intense'].includes(intensity) ? intensity : 'balanced';
+        const validCursor = ADMIN_CURSOR_LABELS[cursorTheme] ? cursorTheme : 'aura';
         document.querySelectorAll('.mode-choice[data-pick-mode]').forEach((btn) => {
             btn.classList.toggle('active', btn.dataset.pickMode === validMode);
         });
         document.querySelectorAll('[data-pick-intensity]').forEach((btn) => {
             btn.classList.toggle('active', btn.dataset.pickIntensity === validInt);
+        });
+        document.querySelectorAll('.mode-choice[data-pick-cursor]').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.pickCursor === validCursor);
         });
     }
 
@@ -493,7 +506,7 @@
             if (!portfolioData) return;
             const mode = btn.dataset.pickMode;
             portfolioData.meta.backgroundMode = mode;
-            applyAdminVisualModeUi(mode, portfolioData.meta.backgroundIntensity || 'balanced');
+            applyAdminVisualModeUi(mode, portfolioData.meta.backgroundIntensity || 'balanced', portfolioData.meta.cursorTheme || 'aura');
             markDirty(true);
             renderOverview();
             showToast(`Background engine set to ${ADMIN_MODE_LABELS[mode]} — click Save & Publish.`);
@@ -505,8 +518,20 @@
             if (!portfolioData) return;
             const intensity = btn.dataset.pickIntensity;
             portfolioData.meta.backgroundIntensity = intensity;
-            applyAdminVisualModeUi(portfolioData.meta.backgroundMode || 'topology', intensity);
+            applyAdminVisualModeUi(portfolioData.meta.backgroundMode || 'topology', intensity, portfolioData.meta.cursorTheme || 'aura');
             markDirty(true);
+        });
+    });
+
+    document.querySelectorAll('.mode-choice[data-pick-cursor]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!portfolioData) return;
+            const cursor = btn.dataset.pickCursor;
+            portfolioData.meta.cursorTheme = cursor;
+            applyAdminVisualModeUi(portfolioData.meta.backgroundMode || 'topology', portfolioData.meta.backgroundIntensity || 'balanced', cursor);
+            markDirty(true);
+            renderOverview();
+            showToast(`Cursor theme set to ${ADMIN_CURSOR_LABELS[cursor]} — click Save & Publish.`);
         });
     });
 
@@ -634,7 +659,8 @@
         }
         applyAdminVisualModeUi(
             portfolioData.meta?.backgroundMode || 'topology',
-            portfolioData.meta?.backgroundIntensity || 'balanced'
+            portfolioData.meta?.backgroundIntensity || 'balanced',
+            portfolioData.meta?.cursorTheme || 'aura'
         );
 
         const grid = $('section-toggles-grid');

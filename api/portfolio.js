@@ -42,6 +42,7 @@ export async function PUT(request) {
         const VALID_THEMES = new Set(['blue', 'green', 'red', 'cyan', 'purple', 'amber', 'orange', 'pink', 'teal', 'slate']);
         const VALID_BG_MODES = new Set(['topology', 'matrix', 'radar', 'packets', 'hexgrid', 'constellation', 'minimal']);
         const VALID_INTENSITIES = new Set(['subtle', 'balanced', 'intense']);
+        const VALID_CURSORS = new Set(['aura', 'cyber-ring', 'crosshair', 'neon-trail', 'terminal-block', 'native']);
 
         if (incoming.meta) {
             if (incoming.meta.defaultTheme && !VALID_THEMES.has(incoming.meta.defaultTheme)) {
@@ -52,6 +53,9 @@ export async function PUT(request) {
             }
             if (incoming.meta.backgroundIntensity && !VALID_INTENSITIES.has(incoming.meta.backgroundIntensity)) {
                 incoming.meta.backgroundIntensity = 'balanced';
+            }
+            if (incoming.meta.cursorTheme && !VALID_CURSORS.has(incoming.meta.cursorTheme)) {
+                incoming.meta.cursorTheme = 'aura';
             }
         }
 

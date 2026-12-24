@@ -598,16 +598,220 @@ textarea {
     transition: width 0.08s linear;
 }
 
-/* Subtle Desktop Cursor Ambient Glow */
+/* ==========================================================================
+   Admin-Controlled Desktop Cursor Themes (Fine Pointer Only)
+   ========================================================================== */
 .cursor-glow {
     position: fixed;
+    top: 0;
+    left: 0;
     width: 340px;
     height: 340px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(var(--rgb-primary), 0.11) 0%, rgba(var(--rgb-secondary), 0.05) 42%, transparent 70%);
+    background: radial-gradient(circle, rgba(var(--rgb-primary), 0.13) 0%, rgba(var(--rgb-secondary), 0.05) 42%, transparent 70%);
     pointer-events: none;
-    transform: translate(-50%, -50%);
+    transform: translate3d(-999px, -999px, 0) translate(-50%, -50%);
     z-index: -1;
+    transition: opacity 0.22s ease;
+}
+
+.cursor-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+}
+
+.cursor-trail-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9998;
+}
+
+/* Hide OS pointer cleanly only for precision custom pointer modes (keep text beam in inputs) */
+html.custom-cursor-hide,
+html.custom-cursor-hide a,
+html.custom-cursor-hide button,
+html.custom-cursor-hide [role="button"],
+html.custom-cursor-hide label {
+    cursor: none !important;
+}
+
+html.custom-cursor-hide input,
+html.custom-cursor-hide textarea,
+html.custom-cursor-hide select {
+    cursor: text !important;
+}
+
+/* 1. Cyber Magnetic Ring */
+.cursor-ring-outer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 50%;
+    border: 1.6px solid rgba(var(--rgb-secondary), 0.78);
+    box-shadow: 0 0 18px rgba(var(--rgb-primary), 0.35), inset 0 0 10px rgba(var(--rgb-secondary), 0.14);
+    transition: width 0.2s ease, height 0.2s ease, margin 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, opacity 0.18s ease;
+    will-change: transform;
+}
+
+.cursor-ring-outer.is-hover {
+    width: 50px;
+    height: 50px;
+    margin: -25px 0 0 -25px;
+    border-color: var(--accent-primary-soft);
+    background: rgba(var(--rgb-primary), 0.12);
+}
+
+.cursor-ring-outer.is-down {
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    background: rgba(var(--rgb-secondary), 0.22);
+}
+
+.cursor-ring-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: var(--accent-secondary-soft);
+    box-shadow: 0 0 10px rgba(var(--rgb-secondary), 0.9);
+    will-change: transform;
+}
+
+/* 2. Tactical Sniper Crosshair */
+.cursor-crosshair {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 32px;
+    height: 32px;
+    margin: -16px 0 0 -16px;
+    will-change: transform;
+    transition: width 0.18s ease, height 0.18s ease, margin 0.18s ease;
+}
+
+.cursor-crosshair::before,
+.cursor-crosshair::after {
+    content: '';
+    position: absolute;
+    background: rgba(var(--rgb-secondary), 0.85);
+    box-shadow: 0 0 8px rgba(var(--rgb-primary), 0.7);
+}
+
+.cursor-crosshair::before {
+    left: 50%;
+    top: 2px;
+    bottom: 2px;
+    width: 1.4px;
+    transform: translateX(-50%);
+}
+
+.cursor-crosshair::after {
+    top: 50%;
+    left: 2px;
+    right: 2px;
+    height: 1.4px;
+    transform: translateY(-50%);
+}
+
+.cursor-crosshair-ring {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 1.4px dashed rgba(var(--rgb-primary), 0.85);
+    transition: transform 0.25s ease, border-color 0.2s ease, inset 0.2s ease;
+}
+
+.cursor-crosshair.is-hover .cursor-crosshair-ring {
+    inset: 0;
+    border-style: solid;
+    border-color: var(--accent-secondary-soft);
+    transform: rotate(45deg) scale(1.12);
+    box-shadow: 0 0 14px rgba(var(--rgb-secondary), 0.45);
+}
+
+.cursor-crosshair.is-down .cursor-crosshair-ring {
+    transform: scale(0.75);
+}
+
+/* 3. Hacker Terminal Block Cursor */
+.cursor-term-block {
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 6px;
+    margin: 12px 0 0 12px;
+    border-radius: 5px;
+    background: rgba(var(--rgb-surface), 0.9);
+    border: 1px solid rgba(var(--rgb-primary), 0.55);
+    box-shadow: 0 4px 16px rgba(var(--rgb-primary), 0.28);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--accent-secondary-soft);
+    will-change: transform;
+    transition: border-color 0.18s ease, transform 0.12s ease;
+}
+
+.cursor-term-block .ctb-caret {
+    display: inline-block;
+    width: 6px;
+    height: 11px;
+    background: var(--accent-secondary);
+    animation: blink 0.9s step-end infinite;
+}
+
+.cursor-term-block.is-hover {
+    border-color: var(--accent-secondary);
+    box-shadow: 0 0 18px rgba(var(--rgb-secondary), 0.45);
+}
+
+/* Click Ripple Feedback */
+.cursor-click-ripple {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent-secondary);
+    pointer-events: none;
+    z-index: 9997;
+    animation: cursorRippleOut 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cursorRippleOut {
+    from {
+        transform: scale(0.7);
+        opacity: 0.85;
+    }
+    to {
+        transform: scale(3.4);
+        opacity: 0;
+    }
+}
+
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .cursor-glow,
+    .cursor-layer,
+    .cursor-trail-canvas,
+    .cursor-click-ripple {
+        display: none !important;
+    }
 }
 
 /* Container */
@@ -1280,36 +1484,12 @@ textarea {
     font-size: 0.83rem;
 }
 
-/* Advanced Terminal Header Controls, Telemetry & Expand Fullscreen */
+/* Advanced Terminal Header Controls & Expand Fullscreen */
 .terminal-header-actions {
     display: inline-flex;
     align-items: center;
     gap: 7px;
     flex-shrink: 0;
-}
-
-.terminal-live-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-family: var(--font-mono);
-    font-size: 0.67rem;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: rgba(var(--rgb-primary), 0.14);
-    border: 1px solid rgba(var(--rgb-primary), 0.34);
-    color: var(--accent-primary-soft);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-}
-
-.terminal-live-badge::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent-emerald);
-    box-shadow: 0 0 6px var(--accent-emerald);
 }
 
 .terminal-icon-btn {
@@ -1445,7 +1625,6 @@ textarea {
         inset: 10px;
         max-height: calc(100dvh - 20px);
     }
-    .terminal-live-badge,
     .terminal-kbd-hint {
         display: none;
     }

@@ -18,6 +18,7 @@
                 var valid = { blue: 1, green: 1, red: 1, cyan: 1, purple: 1, amber: 1, orange: 1, pink: 1, teal: 1, slate: 1 };
                 var validModes = { topology: 1, matrix: 1, radar: 1, packets: 1, hexgrid: 1, constellation: 1, minimal: 1 };
                 var validIntensity = { subtle: 1, balanced: 1, intense: 1 };
+                var validCursors = { aura: 1, 'cyber-ring': 1, crosshair: 1, 'neon-trail': 1, 'terminal-block': 1, native: 1 };
                 var raw = localStorage.getItem('khaled_cms_snapshot_v1');
                 var snap = raw ? JSON.parse(raw) : null;
                 var urlTheme = (new URLSearchParams(location.search).get('theme') || '').toLowerCase();
@@ -37,6 +38,7 @@
                     }
                     window.__BOOT_BG_MODE__ = validModes[snap.meta.backgroundMode] ? snap.meta.backgroundMode : 'topology';
                     window.__BOOT_BG_INTENSITY__ = validIntensity[snap.meta.backgroundIntensity] ? snap.meta.backgroundIntensity : 'balanced';
+                    window.__BOOT_CURSOR_THEME__ = validCursors[snap.meta.cursorTheme] ? snap.meta.cursorTheme : 'aura';
                     window.__CMS_BOOT_SNAPSHOT__ = snap;
                 } else {
                     if (valid[urlTheme]) theme = urlTheme;
@@ -188,7 +190,6 @@
                                 </div>
                                 <div class="terminal-title">khaled@midnight-ops:~ &mdash; interactive bash</div>
                                 <div class="terminal-header-actions">
-                                    <span class="terminal-live-badge" id="terminal-mode-badge" title="Active Visual Mode">TOPOLOGY</span>
                                     <button type="button" class="terminal-icon-btn" id="terminal-expand-btn" title="Expand terminal" aria-label="Expand terminal">
                                         <i class="fas fa-expand"></i>
                                     </button>
