@@ -90,7 +90,13 @@
         orange: 'Blaze Orange',
         pink: 'Neon Magenta',
         teal: 'Deep Teal',
-        slate: 'Stealth Mono'
+        slate: 'Stealth Mono',
+        cyberpunk: 'Cyberpunk 2077',
+        aurora: 'Northern Aurora',
+        synthwave: 'Synthwave 84',
+        gold: 'Obsidian Gold',
+        bloodmoon: 'Blood Moon',
+        'hacker-lime': 'Zero-Day Acid'
     };
 
     const themeButtons = document.querySelectorAll('.theme-dot[data-set-theme]');
@@ -168,13 +174,16 @@
        Modes: topology | matrix | radar | packets | hexgrid | constellation | minimal
        ====================================================================== */
     const BG_MODE_META = {
-        topology:      { label: 'Network Topology',  badge: 'TOPOLOGY',  icon: 'fa-diagram-project' },
-        matrix:        { label: 'Matrix Rain',       badge: 'MATRIX',    icon: 'fa-code' },
-        radar:         { label: 'SOC Threat Radar',  badge: 'SOC RADAR', icon: 'fa-satellite-dish' },
-        packets:       { label: 'Live Packet Flow',  badge: 'PACKETS',   icon: 'fa-wave-square' },
-        hexgrid:       { label: 'Cyber Hex Mesh',    badge: 'HEX MESH',  icon: 'fa-shield-halved' },
-        constellation: { label: 'Orbital Starfield', badge: 'ORBITAL',   icon: 'fa-meteor' },
-        minimal:       { label: 'Stealth Static',    badge: 'STEALTH',   icon: 'fa-moon' }
+        topology:      { label: 'Network Topology',     badge: 'TOPOLOGY',  icon: 'fa-diagram-project' },
+        matrix:        { label: 'Matrix Rain',          badge: 'MATRIX',    icon: 'fa-code' },
+        radar:         { label: 'SOC Threat Radar',     badge: 'SOC RADAR', icon: 'fa-satellite-dish' },
+        packets:       { label: 'Live Packet Flow',     badge: 'PACKETS',   icon: 'fa-wave-square' },
+        hexgrid:       { label: 'Cyber Hex Mesh',       badge: 'HEX MESH',  icon: 'fa-shield-halved' },
+        constellation: { label: 'Orbital Starfield',    badge: 'ORBITAL',   icon: 'fa-meteor' },
+        circuit:       { label: 'PCB Circuit Traces',   badge: 'CIRCUIT',   icon: 'fa-microchip' },
+        cyberwave:     { label: '3D Cyber Horizon',     badge: 'CYBERWAVE', icon: 'fa-mountain' },
+        dna:           { label: 'Neural Helix Wave',    badge: 'HELIX',     icon: 'fa-dna' },
+        minimal:       { label: 'Stealth Static',       badge: 'STEALTH',   icon: 'fa-moon' }
     };
 
     const INTENSITY_FACTORS = {
@@ -212,6 +221,8 @@
     let hexRadius = 34;
 
     let stars = [];
+    let circuitTraces = [];
+    let cyberWaveOffset = 0;
 
     function getIntensityScale() {
         return INTENSITY_FACTORS[bgIntensity] || 1.0;
@@ -314,6 +325,38 @@
             twinkleSpeed: 0.015 + Math.random() * 0.03,
             secondary: idx % 3 === 0
         }));
+
+        // 7. PCB Circuit Traces (90/45-degree routed paths + traveling signal pulses)
+        const traceCount = Math.min(28, Math.max(12, Math.floor(18 * Math.sqrt(scale))));
+        const step = 36;
+        circuitTraces = Array.from({ length: traceCount }, (_, idx) => {
+            let cx = Math.floor(Math.random() * Math.ceil(width / step)) * step;
+            let cy = Math.floor(Math.random() * Math.ceil(height / step)) * step;
+            const pts = [{ x: cx, y: cy }];
+            const segs = 4 + Math.floor(Math.random() * 4);
+            let dir = Math.floor(Math.random() * 4);
+            for (let s = 0; s < segs; s++) {
+                const len = (2 + Math.floor(Math.random() * 4)) * step;
+                if (dir === 0) cx += len;
+                else if (dir === 1) cy += len;
+                else if (dir === 2) cx -= len;
+                else cy -= len;
+                pts.push({ x: cx, y: cy });
+                // 45-degree chamfer jog on alternate turns
+                if (s % 2 === 0) {
+                    cx += (Math.random() > 0.5 ? 1 : -1) * step;
+                    cy += (Math.random() > 0.5 ? 1 : -1) * step;
+                    pts.push({ x: cx, y: cy });
+                }
+                dir = (dir + (Math.random() > 0.5 ? 1 : 3)) % 4;
+            }
+            return {
+                pts,
+                progress: Math.random(),
+                speed: (0.0028 + Math.random() * 0.004) * Math.sqrt(scale),
+                secondary: idx % 2 === 1
+            };
+        });
     }
 
     function initCanvas() {
@@ -666,6 +709,150 @@
         }
     }
 
+    function drawCircuit() {
+        ctx.clearRect(0, 0, width, height);
+        const scale = getIntensityScale();
+
+        for (const tr of circuitTraces) {
+            const pts = tr.pts;
+            const col = tr.secondary ? themeRgb.secondary : themeRgb.primary;
+
+            // Copper trace line
+            ctx.strokeStyle = `rgba(${col}, ${(0.14 * scale).toFixed(3)})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+            ctx.stroke();
+
+            // Solder pads at ends
+            for (const endPt of [pts[0], pts[pts.length - 1]]) {
+                ctx.fillStyle = `rgba(${col}, ${(0.28 * scale).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(endPt.x, endPt.y, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = `rgba(${col}, ${(0.45 * scale).toFixed(3)})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            // Moving electric signal pulse along segments
+            tr.progress = (tr.progress + tr.speed) % 1;
+            const totalSegs = pts.length - 1;
+            const scaled = tr.progress * totalSegs;
+            const segIdx = Math.min(totalSegs - 1, Math.floor(scaled));
+            const localT = scaled - segIdx;
+            const a = pts[segIdx];
+            const b = pts[segIdx + 1];
+            const px = a.x + (b.x - a.x) * localT;
+            const py = a.y + (b.y - a.y) * localT;
+
+            ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.85, 0.65 * scale).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = `rgba(${col}, ${(0.26 * scale).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function drawCyberWave() {
+        ctx.clearRect(0, 0, width, height);
+        const scale = getIntensityScale();
+        const horizonY = height * 0.44;
+        const vanishX = width * 0.5 + (pointer.x > -1000 ? (pointer.x - width * 0.5) * 0.08 : 0);
+
+        // Glowing horizon haze
+        const haze = ctx.createLinearGradient(0, horizonY - 70, 0, horizonY + 120);
+        haze.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        haze.addColorStop(0.5, `rgba(${themeRgb.primary}, ${(0.12 * scale).toFixed(3)})`);
+        haze.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = haze;
+        ctx.fillRect(0, horizonY - 70, width, 190);
+
+        // Horizon baseline
+        ctx.strokeStyle = `rgba(${themeRgb.secondary}, ${(0.34 * scale).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        ctx.lineTo(width, horizonY);
+        ctx.stroke();
+
+        // Perspective radiating longitude grid lines
+        const cols = 18;
+        ctx.strokeStyle = `rgba(${themeRgb.primary}, ${(0.15 * scale).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        for (let i = -cols; i <= cols; i++) {
+            const bottomX = vanishX + i * (width / 7.5);
+            ctx.beginPath();
+            ctx.moveTo(vanishX + i * 18, horizonY);
+            ctx.lineTo(bottomX, height + 20);
+            ctx.stroke();
+        }
+
+        // Flowing perspective latitude rows
+        cyberWaveOffset = (cyberWaveOffset + 0.014 * Math.sqrt(scale)) % 1;
+        const rows = 14;
+        for (let r = 0; r < rows; r++) {
+            const t = (r + cyberWaveOffset) / rows;
+            const depth = Math.pow(t, 2.35);
+            const y = horizonY + depth * (height - horizonY + 24);
+            const alpha = Math.min(0.45, (0.06 + depth * 0.28) * scale);
+            ctx.strokeStyle = r % 3 === 0
+                ? `rgba(${themeRgb.secondary}, ${alpha.toFixed(3)})`
+                : `rgba(${themeRgb.primary}, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 0.8 + depth * 0.9;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(width, y);
+            ctx.stroke();
+        }
+    }
+
+    function drawDnaHelix(ts) {
+        ctx.clearRect(0, 0, width, height);
+        const scale = getIntensityScale();
+        const t = ts * 0.0014 * Math.sqrt(scale);
+        const count = width < 640 ? 22 : 36;
+        const amp = Math.min(115, height * 0.16);
+        const midY = height * 0.52;
+        const padX = -20;
+        const spanX = width + 40;
+
+        for (let i = 0; i < count; i++) {
+            const frac = i / (count - 1);
+            const x = padX + frac * spanX;
+            const phase = frac * Math.PI * 3.4 - t;
+            const y1 = midY + Math.sin(phase) * amp;
+            const y2 = midY + Math.sin(phase + Math.PI) * amp;
+            const depth1 = (Math.cos(phase) + 1) * 0.5;
+            const depth2 = (Math.cos(phase + Math.PI) + 1) * 0.5;
+
+            // Cross-link rung
+            ctx.strokeStyle = `rgba(${themeRgb.primary}, ${(0.11 * scale).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x, y1);
+            ctx.lineTo(x, y2);
+            ctx.stroke();
+
+            // Strand 1 node
+            ctx.fillStyle = `rgba(${themeRgb.primary}, ${(Math.min(0.85, (0.22 + depth1 * 0.52) * scale)).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(x, y1, 2.2 + depth1 * 2.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Strand 2 node
+            ctx.fillStyle = `rgba(${themeRgb.secondary}, ${(Math.min(0.85, (0.22 + depth2 * 0.52) * scale)).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(x, y2, 2.2 + depth2 * 2.6, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
     function animateCanvas(timestamp) {
         if (!ctx || canvasMode === 'minimal') {
             canvasRafId = null;
@@ -678,6 +865,9 @@
                 case 'packets': drawPackets(); break;
                 case 'hexgrid': drawHexGrid(timestamp); break;
                 case 'constellation': drawConstellation(timestamp); break;
+                case 'circuit': drawCircuit(); break;
+                case 'cyberwave': drawCyberWave(); break;
+                case 'dna': drawDnaHelix(timestamp); break;
                 case 'topology':
                 default:
                     drawTopology(timestamp);
@@ -1478,8 +1668,8 @@
     };
 
     const availableCommands = [
-        'help', 'neofetch', 'whoami', 'nmap', 'scan', 'traceroute', 'cidr',
-        'htop', 'netstat', 'whois', 'hash', 'base64', 'b64', 'banner',
+        'help', 'neofetch', 'whoami', 'nmap', 'scan', 'pentest', 'traceroute', 'cidr',
+        'htop', 'netstat', 'whois', 'hash', 'base64', 'b64', 'quote', 'sfx', 'banner',
         'ls', 'll', 'pwd', 'cd', 'cat', 'tree', 'skills', 'experience',
         'education', 'projects', 'open', 'cv', 'resume', 'theme', 'mode',
         'matrix', 'awards', 'languages', 'contact', 'social', 'goto',
@@ -1731,12 +1921,13 @@
                     <div class="term-grid-row"><span class="term-key">education</span><span>DIU B.Sc. SWE (Cyber Security) &amp; HSC</span></div>
                     <div class="term-grid-row"><span class="term-key">contact / goto</span><span>Contact details or jump (<span class="term-highlight">goto projects</span>)</span></div>
                     <div class="term-highlight" style="margin-top:8px;">Advanced Cyber &amp; NOC Lab Tools:</div>
-                    <div class="term-grid-row"><span class="term-key">nmap [target]</span><span>Live animated port &amp; security posture scan</span></div>
+                    <div class="term-grid-row"><span class="term-key">nmap / pentest</span><span>Live animated port scan or OWASP security audit</span></div>
                     <div class="term-grid-row"><span class="term-key">traceroute</span><span>Animated 6-hop BGP/NOC packet trace</span></div>
                     <div class="term-grid-row"><span class="term-key">cidr &lt;ip/pfx&gt;</span><span>Real IPv4 subnet calculator (<span class="term-highlight">cidr 10.0.0.1/24</span>)</span></div>
                     <div class="term-grid-row"><span class="term-key">hash &lt;text&gt;</span><span>Live Web Crypto SHA-256 &amp; SHA-1 digest</span></div>
                     <div class="term-grid-row"><span class="term-key">b64 enc/dec</span><span>Base64 encoder &amp; decoder (<span class="term-highlight">b64 encode hi</span>)</span></div>
-                    <div class="term-grid-row"><span class="term-key">htop / netstat</span><span>Live system telemetry &amp; skill load meters</span></div>
+                    <div class="term-grid-row"><span class="term-key">htop / quote</span><span>Live telemetry load meters or cyber engineering quote</span></div>
+                    <div class="term-grid-row"><span class="term-key">sfx on / off</span><span>Toggle subtle sci-fi UI micro-sound effects</span></div>
                     <div class="term-grid-row"><span class="term-key">ls / cd / cat</span><span>Virtual Linux filesystem (<span class="term-highlight">cat README.md</span>, <span class="term-highlight">tree</span>)</span></div>
                     <div class="term-info" style="margin-top:6px;">Shortcuts: <span class="term-highlight">Tab</span> autocomplete &bull; <span class="term-highlight">&uarr;/&darr;</span> history &bull; <span class="term-highlight">Ctrl+L</span> clear &bull; <span class="term-highlight">Ctrl+C</span> abort</div>
                 `);
@@ -1781,6 +1972,49 @@
                     `<div class="term-table-row"><span class="term-highlight">9090/tcp</span><span class="term-ok">open</span><span>devops-metrics (Linux, CI/CD, Upstash Redis)</span></div>`,
                     `<span class="term-ok">[OK] Nmap done: 1 IP address (1 host up) — 0 critical CVEs found.</span>`
                 ], 140);
+                break;
+            }
+
+            case 'pentest': {
+                const target = rawArg.replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 48) || 'khaledbinarob.onrender.com';
+                streamTerminalLines(trimmed, [
+                    `<span class="term-highlight">[RECON] Launching OWASP Top 10 Passive Audit on ${escapeHtml(target)}...</span>`,
+                    `<span class="term-info">[1/5] TLS/HTTPS Cipher Check .................. <span class="term-ok">PASS (TLS 1.3 + Secure Cookies)</span></span>`,
+                    `<span class="term-info">[2/5] Auth &amp; Rate-Limit Probe ................. <span class="term-ok">PASS (scrypt + HMAC-SHA256 + IP Limit)</span></span>`,
+                    `<span class="term-info">[3/5] Injection &amp; XSS Sanitization ............ <span class="term-ok">PASS (Strict Output Escaping)</span></span>`,
+                    `<span class="term-info">[4/5] Sensitive File Exposure (/lib, .env) .... <span class="term-ok">PASS (403 Forbidden Enforced)</span></span>`,
+                    `<span class="term-info">[5/5] Media Magic-Byte Upload Verification .... <span class="term-ok">PASS (MIME + Binary Signature)</span></span>`,
+                    `<span class="term-ok">[RESULT] Security Score: A+ (99/100) — Hardened by Khaled Bin A. Rob.</span>`
+                ], 200);
+                break;
+            }
+
+            case 'quote': {
+                const quotes = [
+                    '“Security is not a product, it is a continuous process.” — Bruce Schneier',
+                    '“First, solve the problem. Then, write the code.” — John Johnson',
+                    '“Amateurs hack systems, professionals hack people — engineers defend both.”',
+                    '“Uptime is earned in the quiet hours of monitoring, not during outages.” — NOC Ethos',
+                    '“Quality is never an accident; it is always the result of intelligent effort.” — SQA Craft'
+                ];
+                const pick = quotes[Math.floor(Math.random() * quotes.length)];
+                appendTerminalEntry(trimmed, `<div class="term-highlight">${escapeHtml(pick)}</div>`);
+                break;
+            }
+
+            case 'sfx': {
+                if (arg === 'on' || arg === 'enable') {
+                    soundFxEnabled = true;
+                    playCyberTick('confirm');
+                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Cyber UI micro-sound effects enabled.</div>`);
+                } else if (arg === 'off' || arg === 'disable') {
+                    soundFxEnabled = false;
+                    appendTerminalEntry(trimmed, `<div class="term-info">[OK] Cyber UI sound effects muted.</div>`);
+                } else {
+                    soundFxEnabled = !soundFxEnabled;
+                    if (soundFxEnabled) playCyberTick('confirm');
+                    appendTerminalEntry(trimmed, `<div class="term-ok">[OK] Cyber UI micro-sounds: ${soundFxEnabled ? 'ON' : 'OFF'} (run <span class="term-highlight">sfx on</span> or <span class="term-highlight">sfx off</span>).</div>`);
+                }
                 break;
             }
 
@@ -2506,6 +2740,8 @@
         el.classList.add('in-view');
         if (el === languagePanel) animateLanguageRings();
         if (el === statsStrip) animateStats();
+        const heading = el.querySelector?.('.section-title');
+        if (heading) triggerCyberDecrypt(heading);
     }
 
     function revealVisibleNow() {
@@ -2547,6 +2783,170 @@
         window.addEventListener('hashchange', () => setTimeout(revealVisibleNow, 80));
         window.addEventListener('load', () => setTimeout(revealVisibleNow, 100));
         setTimeout(revealVisibleNow, 120);
+    }
+
+    /* ======================================================================
+       13B. Advanced Interactive FX (Cyber Decrypt, 3D Tilt Cards, Magnetic CTAs,
+            Live Telemetry HUD & Optional Web Audio Synth Micro-Sounds)
+       ====================================================================== */
+    let textDecryptEnabled = true;
+    let card3dTiltEnabled = true;
+    let soundFxEnabled = false;
+    let audioCtx = null;
+
+    function playCyberTick(kind = 'tap') {
+        if (!soundFxEnabled || prefersReducedMotion) return;
+        try {
+            const AudioCtor = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtor) return;
+            if (!audioCtx) audioCtx = new AudioCtor();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = kind === 'confirm' ? 'triangle' : 'sine';
+            const freq = kind === 'confirm' ? 740 : (kind === 'key' ? 520 : 620);
+            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.exponentialRampToValueAtTime(freq * (kind === 'confirm' ? 1.35 : 0.72), now + 0.055);
+            gain.gain.setValueAtTime(0.028, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.065);
+        } catch { /* ignore audio policy blocks */ }
+    }
+
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('button, .btn, .nav-cv-btn, .term-chip')) {
+            playCyberTick('tap');
+        }
+    });
+
+    // Cyber Character Decrypt Animation (preserves nested spans like .gradient-text)
+    const DECRYPT_GLYPHS = '01ABCDEF#$%<>/_';
+    function decryptTextNode(node, durationMs = 420) {
+        const finalStr = node.nodeValue || '';
+        if (!finalStr.trim()) return;
+        const start = performance.now();
+        const step = (now) => {
+            const p = Math.min(1, (now - start) / durationMs);
+            const resolved = Math.floor(p * finalStr.length);
+            let out = '';
+            for (let i = 0; i < finalStr.length; i++) {
+                const ch = finalStr[i];
+                if (ch === ' ' || ch === '\n' || i < resolved) out += ch;
+                else out += DECRYPT_GLYPHS[(Math.floor(now / 36) + i * 7) % DECRYPT_GLYPHS.length];
+            }
+            node.nodeValue = out;
+            if (p < 1) requestAnimationFrame(step);
+            else node.nodeValue = finalStr;
+        };
+        requestAnimationFrame(step);
+    }
+
+    function triggerCyberDecrypt(el) {
+        if (!textDecryptEnabled || prefersReducedMotion || !el || el.dataset.decrypting === '1') return;
+        el.dataset.decrypting = '1';
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const textNodes = [];
+        let cur;
+        while ((cur = walker.nextNode())) {
+            if (cur.nodeValue && cur.nodeValue.trim()) textNodes.push(cur);
+        }
+        textNodes.forEach(n => decryptTextNode(n, 430));
+        setTimeout(() => { delete el.dataset.decrypting; }, 480);
+    }
+
+    document.querySelectorAll('.logo').forEach((logoEl) => {
+        logoEl.addEventListener('mouseenter', () => triggerCyberDecrypt(logoEl));
+    });
+
+    // Tactile 3D Micro-Tilt on Project & Service Cards + Magnetic CTA Buttons
+    function bindInteractive3dFx(root = document) {
+        if (prefersReducedMotion || isTouchOnlyDevice) return;
+
+        root.querySelectorAll('.project-card, .capability-card').forEach((card) => {
+            if (card.dataset.tiltFxBound) return;
+            card.dataset.tiltFxBound = '1';
+            card.addEventListener('pointermove', (e) => {
+                if (!card3dTiltEnabled) return;
+                const rect = card.getBoundingClientRect();
+                const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+                const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+                card.classList.add('tilt-active');
+                card.style.transform = `perspective(900px) rotateX(${(-ny * 4.2).toFixed(2)}deg) rotateY(${(nx * 4.2).toFixed(2)}deg) translateY(-4px)`;
+            }, { passive: true });
+            card.addEventListener('pointerleave', () => {
+                card.style.transform = '';
+                setTimeout(() => card.classList.remove('tilt-active'), 160);
+            });
+        });
+
+        root.querySelectorAll('.btn-primary, .nav-cv-btn, .social-links a').forEach((btn) => {
+            if (btn.dataset.magBound) return;
+            btn.dataset.magBound = '1';
+            btn.classList.add('magnetic-active');
+            btn.addEventListener('pointermove', (e) => {
+                if (!card3dTiltEnabled) return;
+                const rect = btn.getBoundingClientRect();
+                const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.16;
+                const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.16;
+                btn.style.transform = `translate3d(${Math.max(-6, Math.min(6, dx)).toFixed(1)}px, ${Math.max(-6, Math.min(6, dy)).toFixed(1)}px, 0)`;
+            }, { passive: true });
+            btn.addEventListener('pointerleave', () => {
+                btn.style.transform = '';
+            });
+        });
+    }
+    bindInteractive3dFx();
+
+    // Live Telemetry HUD (Dhaka Time + Live FPS + Quick Terminal Button)
+    const telemetryHud = document.getElementById('telemetry-hud');
+    const hudClock = document.getElementById('hud-clock');
+    const hudFps = document.getElementById('hud-fps');
+    const hudTermBtn = document.getElementById('hud-term-btn');
+
+    hudTermBtn?.addEventListener('click', () => {
+        const term = document.getElementById('interactive-terminal');
+        term?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => terminalInput?.focus(), 420);
+    });
+
+    if (hudClock) {
+        const updateDhakaClock = () => {
+            try {
+                hudClock.textContent = new Intl.DateTimeFormat('en-GB', {
+                    timeZone: 'Asia/Dhaka',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                }).format(new Date());
+            } catch {
+                hudClock.textContent = new Date().toTimeString().slice(0, 8);
+            }
+        };
+        updateDhakaClock();
+        setInterval(updateDhakaClock, 1000);
+    }
+
+    if (hudFps && !prefersReducedMotion) {
+        let frames = 0;
+        let lastFpsTs = performance.now();
+        const trackFps = (now) => {
+            frames++;
+            if (now - lastFpsTs >= 1000) {
+                const fps = Math.min(144, Math.round((frames * 1000) / (now - lastFpsTs)));
+                if (hudFps && !telemetryHud?.classList.contains('cms-hidden')) {
+                    hudFps.textContent = `${fps} FPS`;
+                }
+                frames = 0;
+                lastFpsTs = now;
+            }
+            requestAnimationFrame(trackFps);
+        };
+        requestAnimationFrame(trackFps);
     }
 
     /* ======================================================================
@@ -2626,12 +3026,17 @@
                 }
             }
 
-            // Admin-controlled Background Visual Mode, Intensity & Cursor Theme
+            // Admin-controlled Background Visual Mode, Intensity, Cursor & Interactive FX
             viewerModeSwitchEnabled = Boolean(data.meta.allowViewerModeSwitch);
             const adminBgMode = BG_MODE_META[data.meta.backgroundMode] ? data.meta.backgroundMode : 'topology';
             const adminBgIntensity = INTENSITY_FACTORS[data.meta.backgroundIntensity] ? data.meta.backgroundIntensity : 'balanced';
             applyBackgroundMode(adminBgMode, adminBgIntensity, false);
             applyCursorTheme(data.meta.cursorTheme || 'aura');
+
+            textDecryptEnabled = data.meta.enableTextDecrypt !== false;
+            card3dTiltEnabled = data.meta.enable3dCards !== false;
+            soundFxEnabled = Boolean(data.meta.enableSoundFx);
+            telemetryHud?.classList.toggle('cms-hidden', data.meta.showTelemetryHud === false);
         }
 
         // 2. Section Visibility Toggles
@@ -2813,6 +3218,7 @@
                         </article>
                     `).join('');
                     bindSpotlightHover(grid);
+                    bindInteractive3dFx(grid);
                 }
             }
         }
@@ -2954,6 +3360,7 @@
                     btn.addEventListener('click', () => openProjectModal(btn.dataset.project));
                 });
                 bindSpotlightHover(pGrid);
+                bindInteractive3dFx(pGrid);
             }
 
             // Re-wire dynamic project filters

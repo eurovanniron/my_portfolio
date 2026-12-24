@@ -404,16 +404,22 @@
     }, { passive: true });
 
     const ADMIN_THEME_META = {
-        blue:   { label: 'Sapphire Blue',  bg: '#050914' },
-        green:  { label: 'Emerald Matrix', bg: '#040b08' },
-        red:    { label: 'Crimson Red',    bg: '#0c0507' },
-        cyan:   { label: 'Arctic Cyan',    bg: '#040a0e' },
-        purple: { label: 'Cyber Violet',   bg: '#080512' },
-        amber:  { label: 'Solar Amber',    bg: '#0c0904' },
-        orange: { label: 'Blaze Orange',   bg: '#0d0704' },
-        pink:   { label: 'Neon Magenta',   bg: '#0d050b' },
-        teal:   { label: 'Deep Teal',      bg: '#040b0b' },
-        slate:  { label: 'Stealth Mono',   bg: '#07090d' }
+        blue:          { label: 'Sapphire Blue',   bg: '#050914' },
+        green:         { label: 'Emerald Matrix',  bg: '#040b08' },
+        red:           { label: 'Crimson Red',     bg: '#0c0507' },
+        cyan:          { label: 'Arctic Cyan',     bg: '#040a0e' },
+        purple:        { label: 'Cyber Violet',    bg: '#080512' },
+        amber:         { label: 'Solar Amber',     bg: '#0c0904' },
+        orange:        { label: 'Blaze Orange',    bg: '#0d0704' },
+        pink:          { label: 'Neon Magenta',    bg: '#0d050b' },
+        teal:          { label: 'Deep Teal',       bg: '#040b0b' },
+        slate:         { label: 'Stealth Mono',    bg: '#07090d' },
+        cyberpunk:     { label: 'Cyberpunk 2077',  bg: '#07060c' },
+        aurora:        { label: 'Northern Aurora', bg: '#040910' },
+        synthwave:     { label: 'Synthwave 84',    bg: '#0b0414' },
+        gold:          { label: 'Obsidian Gold',   bg: '#080705' },
+        bloodmoon:     { label: 'Blood Moon',      bg: '#0a040a' },
+        'hacker-lime': { label: 'Zero-Day Acid',   bg: '#030804' }
     };
 
     const ADMIN_MODE_LABELS = {
@@ -423,6 +429,9 @@
         packets: 'Live Packet Flow',
         hexgrid: 'Cyber Hex Mesh',
         constellation: 'Orbital Starfield',
+        circuit: 'PCB Circuit Traces',
+        cyberwave: '3D Cyber Horizon',
+        dna: 'Neural Helix Wave',
         minimal: 'Stealth Static'
     };
 
@@ -506,7 +515,12 @@
             if (!portfolioData) return;
             const mode = btn.dataset.pickMode;
             portfolioData.meta.backgroundMode = mode;
-            applyAdminVisualModeUi(mode, portfolioData.meta.backgroundIntensity || 'balanced', portfolioData.meta.cursorTheme || 'aura');
+            if ($('toggle-fx-decrypt')) $('toggle-fx-decrypt').checked = portfolioData.meta?.enableTextDecrypt !== false;
+        if ($('toggle-fx-hud')) $('toggle-fx-hud').checked = portfolioData.meta?.showTelemetryHud !== false;
+        if ($('toggle-fx-3dcards')) $('toggle-fx-3dcards').checked = portfolioData.meta?.enable3dCards !== false;
+        if ($('toggle-fx-sound')) $('toggle-fx-sound').checked = Boolean(portfolioData.meta?.enableSoundFx);
+
+        applyAdminVisualModeUi(mode, portfolioData.meta.backgroundIntensity || 'balanced', portfolioData.meta.cursorTheme || 'aura');
             markDirty(true);
             renderOverview();
             showToast(`Background engine set to ${ADMIN_MODE_LABELS[mode]} — click Save & Publish.`);
@@ -518,7 +532,12 @@
             if (!portfolioData) return;
             const intensity = btn.dataset.pickIntensity;
             portfolioData.meta.backgroundIntensity = intensity;
-            applyAdminVisualModeUi(portfolioData.meta.backgroundMode || 'topology', intensity, portfolioData.meta.cursorTheme || 'aura');
+            if ($('toggle-fx-decrypt')) $('toggle-fx-decrypt').checked = portfolioData.meta?.enableTextDecrypt !== false;
+        if ($('toggle-fx-hud')) $('toggle-fx-hud').checked = portfolioData.meta?.showTelemetryHud !== false;
+        if ($('toggle-fx-3dcards')) $('toggle-fx-3dcards').checked = portfolioData.meta?.enable3dCards !== false;
+        if ($('toggle-fx-sound')) $('toggle-fx-sound').checked = Boolean(portfolioData.meta?.enableSoundFx);
+
+        applyAdminVisualModeUi(portfolioData.meta.backgroundMode || 'topology', intensity, portfolioData.meta.cursorTheme || 'aura');
             markDirty(true);
         });
     });
@@ -528,7 +547,12 @@
             if (!portfolioData) return;
             const cursor = btn.dataset.pickCursor;
             portfolioData.meta.cursorTheme = cursor;
-            applyAdminVisualModeUi(portfolioData.meta.backgroundMode || 'topology', portfolioData.meta.backgroundIntensity || 'balanced', cursor);
+            if ($('toggle-fx-decrypt')) $('toggle-fx-decrypt').checked = portfolioData.meta?.enableTextDecrypt !== false;
+        if ($('toggle-fx-hud')) $('toggle-fx-hud').checked = portfolioData.meta?.showTelemetryHud !== false;
+        if ($('toggle-fx-3dcards')) $('toggle-fx-3dcards').checked = portfolioData.meta?.enable3dCards !== false;
+        if ($('toggle-fx-sound')) $('toggle-fx-sound').checked = Boolean(portfolioData.meta?.enableSoundFx);
+
+        applyAdminVisualModeUi(portfolioData.meta.backgroundMode || 'topology', portfolioData.meta.backgroundIntensity || 'balanced', cursor);
             markDirty(true);
             renderOverview();
             showToast(`Cursor theme set to ${ADMIN_CURSOR_LABELS[cursor]} — click Save & Publish.`);
@@ -556,6 +580,19 @@
                 ? 'Visitors can now preview modes — click Save & Publish.'
                 : 'Background mode locked to Admin only — click Save & Publish.'
         );
+    });
+
+    [
+        ['toggle-fx-decrypt', 'enableTextDecrypt'],
+        ['toggle-fx-hud', 'showTelemetryHud'],
+        ['toggle-fx-3dcards', 'enable3dCards'],
+        ['toggle-fx-sound', 'enableSoundFx']
+    ].forEach(([elId, metaKey]) => {
+        $(elId)?.addEventListener('change', (e) => {
+            if (!portfolioData) return;
+            portfolioData.meta[metaKey] = Boolean(e.target.checked);
+            markDirty(true);
+        });
     });
 
     /* ======================================================================
@@ -657,6 +694,11 @@
         if (modeToggle) {
             modeToggle.checked = Boolean(portfolioData.meta?.allowViewerModeSwitch);
         }
+        if ($('toggle-fx-decrypt')) $('toggle-fx-decrypt').checked = portfolioData.meta?.enableTextDecrypt !== false;
+        if ($('toggle-fx-hud')) $('toggle-fx-hud').checked = portfolioData.meta?.showTelemetryHud !== false;
+        if ($('toggle-fx-3dcards')) $('toggle-fx-3dcards').checked = portfolioData.meta?.enable3dCards !== false;
+        if ($('toggle-fx-sound')) $('toggle-fx-sound').checked = Boolean(portfolioData.meta?.enableSoundFx);
+
         applyAdminVisualModeUi(
             portfolioData.meta?.backgroundMode || 'topology',
             portfolioData.meta?.backgroundIntensity || 'balanced',

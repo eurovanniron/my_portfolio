@@ -15,8 +15,8 @@
     <script>
         (function () {
             try {
-                var valid = { blue: 1, green: 1, red: 1, cyan: 1, purple: 1, amber: 1, orange: 1, pink: 1, teal: 1, slate: 1 };
-                var validModes = { topology: 1, matrix: 1, radar: 1, packets: 1, hexgrid: 1, constellation: 1, minimal: 1 };
+                var valid = { blue: 1, green: 1, red: 1, cyan: 1, purple: 1, amber: 1, orange: 1, pink: 1, teal: 1, slate: 1, cyberpunk: 1, aurora: 1, synthwave: 1, gold: 1, bloodmoon: 1, 'hacker-lime': 1 };
+                var validModes = { topology: 1, matrix: 1, radar: 1, packets: 1, hexgrid: 1, constellation: 1, circuit: 1, cyberwave: 1, dna: 1, minimal: 1 };
                 var validIntensity = { subtle: 1, balanced: 1, intense: 1 };
                 var validCursors = { aura: 1, 'cyber-ring': 1, crosshair: 1, 'neon-trail': 1, 'terminal-block': 1, native: 1 };
                 var raw = localStorage.getItem('khaled_cms_snapshot_v1');
@@ -132,6 +132,12 @@
                         <button type="button" class="theme-dot" data-set-theme="pink" title="Neon Magenta" aria-label="Neon Magenta" aria-pressed="false"></button>
                         <button type="button" class="theme-dot" data-set-theme="teal" title="Deep Teal" aria-label="Deep Teal" aria-pressed="false"></button>
                         <button type="button" class="theme-dot" data-set-theme="slate" title="Stealth Mono" aria-label="Stealth Mono" aria-pressed="false"></button>
+                        <button type="button" class="theme-dot" data-set-theme="cyberpunk" title="Cyberpunk 2077" aria-label="Cyberpunk 2077" aria-pressed="false"></button>
+                        <button type="button" class="theme-dot" data-set-theme="aurora" title="Northern Aurora" aria-label="Northern Aurora" aria-pressed="false"></button>
+                        <button type="button" class="theme-dot" data-set-theme="synthwave" title="Synthwave 84" aria-label="Synthwave 84" aria-pressed="false"></button>
+                        <button type="button" class="theme-dot" data-set-theme="gold" title="Obsidian Gold" aria-label="Obsidian Gold" aria-pressed="false"></button>
+                        <button type="button" class="theme-dot" data-set-theme="bloodmoon" title="Blood Moon" aria-label="Blood Moon" aria-pressed="false"></button>
+                        <button type="button" class="theme-dot" data-set-theme="hacker-lime" title="Zero-Day Acid" aria-label="Zero-Day Acid" aria-pressed="false"></button>
                     </div>
                 </div>
 
@@ -1164,6 +1170,17 @@
         </svg>
         <i class="fas fa-chevron-up"></i>
     </a>
+
+    <!-- Live Desktop Telemetry HUD Pill (Toggleable via /admin) -->
+    <aside class="telemetry-hud" id="telemetry-hud" aria-label="Live system telemetry">
+        <span class="hud-pulse" aria-hidden="true"></span>
+        <span>DHAKA</span>
+        <span class="hud-val" id="hud-clock">--:--:--</span>
+        <span class="hud-sep">|</span>
+        <span class="hud-val" id="hud-fps">60 FPS</span>
+        <span class="hud-sep">|</span>
+        <button type="button" class="hud-cmd-btn" id="hud-term-btn" title="Open Interactive Terminal">&gt;_ CLI</button>
+    </aside>
 
     <!-- Toast Container -->
     <div class="toast-container" id="toast-container" aria-live="polite"></div>

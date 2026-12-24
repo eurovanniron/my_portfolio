@@ -248,8 +248,8 @@
                                 </button>
                                 <button type="button" class="quick-tile" data-jump="site">
                                     <i class="fas fa-palette"></i>
-                                    <strong>Themes &amp; Visual Modes</strong>
-                                    <span>10 colors &amp; 7 live cyber modes</span>
+                                    <strong>Themes &amp; Visual FX</strong>
+                                    <span>16 themes, 10 modes &amp; 6 cursors</span>
                                 </button>
                             </div>
                         </div>
@@ -356,9 +356,9 @@
 
                         <div class="panel-card glass">
                             <div class="panel-head">
-                                <h3><i class="fas fa-palette"></i> Portfolio Color Theme (10 Palettes)</h3>
+                                <h3><i class="fas fa-palette"></i> Portfolio Color Theme (16 Palettes)</h3>
                             </div>
-                            <p class="sub mb-16">Pick any signature palette — previews live here and applies across your site + background engine.</p>
+                            <p class="sub mb-16">10 classic palettes + 6 signature dual-tone cyber themes &mdash; live preview right here.</p>
                             <div class="theme-picker-grid" id="admin-theme-picker">
                                 <button type="button" class="theme-choice" data-pick-theme="blue">
                                     <span class="swatch swatch-blue"></span>
@@ -409,6 +409,36 @@
                                     <span class="swatch swatch-slate"></span>
                                     <strong>Stealth Mono</strong>
                                     <small>Executive Silver</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="cyberpunk">
+                                    <span class="swatch swatch-cyberpunk"></span>
+                                    <strong>Cyberpunk 2077</strong>
+                                    <small>Acid Gold + Cyan</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="aurora">
+                                    <span class="swatch swatch-aurora"></span>
+                                    <strong>Northern Aurora</strong>
+                                    <small>Emerald + Indigo</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="synthwave">
+                                    <span class="swatch swatch-synthwave"></span>
+                                    <strong>Synthwave 84</strong>
+                                    <small>Rose + Neon Cyan</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="gold">
+                                    <span class="swatch swatch-gold"></span>
+                                    <strong>Obsidian Gold</strong>
+                                    <small>Executive Luxury</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="bloodmoon">
+                                    <span class="swatch swatch-bloodmoon"></span>
+                                    <strong>Blood Moon</strong>
+                                    <small>Crimson + Violet</small>
+                                </button>
+                                <button type="button" class="theme-choice" data-pick-theme="hacker-lime">
+                                    <span class="swatch swatch-hacker-lime"></span>
+                                    <strong>Zero-Day Acid</strong>
+                                    <small>Acid Lime + Cyan</small>
                                 </button>
                             </div>
 
@@ -476,6 +506,30 @@
                                     </div>
                                     <strong>Orbital Starfield</strong>
                                     <small>Calm deep-space telemetry arcs &amp; crisp parallax.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-mode="circuit">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-microchip"></i></span>
+                                        <span class="mode-choice-tag">Hardware</span>
+                                    </div>
+                                    <strong>PCB Circuit Traces</strong>
+                                    <small>Microchip copper paths with zipping electrical pulses.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-mode="cyberwave">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-mountain"></i></span>
+                                        <span class="mode-choice-tag">3D Retro</span>
+                                    </div>
+                                    <strong>3D Cyber Horizon</strong>
+                                    <small>Perspective neon wireframe grid flowing toward horizon.</small>
+                                </button>
+                                <button type="button" class="mode-choice" data-pick-mode="dna">
+                                    <div class="mode-choice-top">
+                                        <span class="mode-choice-icon"><i class="fas fa-dna"></i></span>
+                                        <span class="mode-choice-tag">AI / Wave</span>
+                                    </div>
+                                    <strong>Neural Helix Wave</strong>
+                                    <small>Intertwined 3D sinusoidal data ribbons &amp; glowing nodes.</small>
                                 </button>
                                 <button type="button" class="mode-choice" data-pick-mode="minimal">
                                     <div class="mode-choice-top">
@@ -564,6 +618,42 @@
                                     <strong>System Native</strong>
                                     <small>Standard OS cursor only &mdash; zero glow or custom overlay.</small>
                                 </button>
+                            </div>
+
+                            <div class="divider"></div>
+                            <div class="panel-head">
+                                <h3><i class="fas fa-sparkles"></i> Interactive Experience &amp; Micro-FX</h3>
+                            </div>
+                            <p class="sub mb-16">Fine-tune advanced animations, HUD telemetry, and optional cyber sound effects.</p>
+                            <div class="toggles-grid">
+                                <label class="toggle-row">
+                                    <span>Cyber Text Decrypt FX</span>
+                                    <span class="switch">
+                                        <input type="checkbox" id="toggle-fx-decrypt">
+                                        <span class="slider"></span>
+                                    </span>
+                                </label>
+                                <label class="toggle-row">
+                                    <span>Live Dhaka Clock &amp; FPS HUD</span>
+                                    <span class="switch">
+                                        <input type="checkbox" id="toggle-fx-hud">
+                                        <span class="slider"></span>
+                                    </span>
+                                </label>
+                                <label class="toggle-row">
+                                    <span>3D Card Tilt &amp; Magnetic CTAs</span>
+                                    <span class="switch">
+                                        <input type="checkbox" id="toggle-fx-3dcards">
+                                        <span class="slider"></span>
+                                    </span>
+                                </label>
+                                <label class="toggle-row">
+                                    <span>Cyber UI Micro-Sounds</span>
+                                    <span class="switch">
+                                        <input type="checkbox" id="toggle-fx-sound">
+                                        <span class="slider"></span>
+                                    </span>
+                                </label>
                             </div>
 
                             <div class="divider"></div>

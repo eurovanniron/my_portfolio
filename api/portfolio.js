@@ -38,9 +38,15 @@ export async function PUT(request) {
         }
 
         const incoming = body.data && typeof body.data === 'object' ? body.data : body;
-        // Validate allowed themes, background modes & intensity
-        const VALID_THEMES = new Set(['blue', 'green', 'red', 'cyan', 'purple', 'amber', 'orange', 'pink', 'teal', 'slate']);
-        const VALID_BG_MODES = new Set(['topology', 'matrix', 'radar', 'packets', 'hexgrid', 'constellation', 'minimal']);
+        // Validate allowed themes, background modes, intensity & cursor styles
+        const VALID_THEMES = new Set([
+            'blue', 'green', 'red', 'cyan', 'purple', 'amber', 'orange', 'pink', 'teal', 'slate',
+            'cyberpunk', 'aurora', 'synthwave', 'gold', 'bloodmoon', 'hacker-lime'
+        ]);
+        const VALID_BG_MODES = new Set([
+            'topology', 'matrix', 'radar', 'packets', 'hexgrid', 'constellation',
+            'circuit', 'cyberwave', 'dna', 'minimal'
+        ]);
         const VALID_INTENSITIES = new Set(['subtle', 'balanced', 'intense']);
         const VALID_CURSORS = new Set(['aura', 'cyber-ring', 'crosshair', 'neon-trail', 'terminal-block', 'native']);
 

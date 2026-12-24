@@ -178,6 +178,108 @@
     --border-hover: rgba(203, 213, 225, 0.45);
 }
 
+[data-theme="cyberpunk"] {
+    --bg-base: #07060c;
+    --bg-surface: #110e1c;
+    --bg-card: rgba(21, 17, 34, 0.84);
+    --bg-input: rgba(10, 9, 18, 0.9);
+    --text-secondary: #d4d1e2;
+    --text-muted: #918ca8;
+    --accent: #facc15;
+    --accent-soft: #fef08a;
+    --accent-2: #06b6d4;
+    --rgb-accent: 250, 204, 21;
+    --rgb-surface: 17, 14, 28;
+    --gradient: linear-gradient(135deg, #ca8a04 0%, #eab308 48%, #0891b2 100%);
+    --border: rgba(250, 204, 21, 0.18);
+    --border-hover: rgba(34, 211, 238, 0.5);
+}
+
+[data-theme="aurora"] {
+    --bg-base: #040910;
+    --bg-surface: #081322;
+    --bg-card: rgba(12, 24, 42, 0.84);
+    --bg-input: rgba(6, 14, 25, 0.9);
+    --text-secondary: #bad6dc;
+    --text-muted: #769aa8;
+    --accent: #34d399;
+    --accent-soft: #a7f3d0;
+    --accent-2: #818cf8;
+    --rgb-accent: 52, 211, 153;
+    --rgb-surface: 8, 19, 34;
+    --gradient: linear-gradient(135deg, #059669 0%, #10b981 42%, #6366f1 100%);
+    --border: rgba(110, 231, 183, 0.16);
+    --border-hover: rgba(129, 140, 248, 0.5);
+}
+
+[data-theme="synthwave"] {
+    --bg-base: #0b0414;
+    --bg-surface: #150826;
+    --bg-card: rgba(29, 12, 50, 0.84);
+    --bg-input: rgba(15, 6, 27, 0.9);
+    --text-secondary: #dcc3e6;
+    --text-muted: #9f7cb0;
+    --accent: #f43f5e;
+    --accent-soft: #fda4af;
+    --accent-2: #22d3ee;
+    --rgb-accent: 244, 63, 94;
+    --rgb-surface: 21, 8, 38;
+    --gradient: linear-gradient(135deg, #db2777 0%, #f43f5e 48%, #06b6d4 100%);
+    --border: rgba(244, 114, 182, 0.18);
+    --border-hover: rgba(34, 211, 238, 0.5);
+}
+
+[data-theme="gold"] {
+    --bg-base: #080705;
+    --bg-surface: #13100a;
+    --bg-card: rgba(26, 22, 14, 0.84);
+    --bg-input: rgba(12, 10, 7, 0.9);
+    --text-secondary: #e2d9c5;
+    --text-muted: #a6997e;
+    --accent: #eab308;
+    --accent-soft: #fef08a;
+    --accent-2: #f5d08a;
+    --rgb-accent: 234, 179, 8;
+    --rgb-surface: 19, 16, 10;
+    --gradient: linear-gradient(135deg, #854d0e 0%, #ca8a04 48%, #eab308 100%);
+    --border: rgba(234, 179, 8, 0.18);
+    --border-hover: rgba(234, 179, 8, 0.5);
+}
+
+[data-theme="bloodmoon"] {
+    --bg-base: #0a040a;
+    --bg-surface: #150816;
+    --bg-card: rgba(29, 11, 30, 0.84);
+    --bg-input: rgba(14, 5, 15, 0.9);
+    --text-secondary: #dcc2d8;
+    --text-muted: #9e7a99;
+    --accent: #dc2626;
+    --accent-soft: #fca5a5;
+    --accent-2: #a855f7;
+    --rgb-accent: 220, 38, 38;
+    --rgb-surface: 21, 8, 22;
+    --gradient: linear-gradient(135deg, #991b1b 0%, #dc2626 48%, #9333ea 100%);
+    --border: rgba(248, 113, 113, 0.18);
+    --border-hover: rgba(168, 85, 247, 0.5);
+}
+
+[data-theme="hacker-lime"] {
+    --bg-base: #030804;
+    --bg-surface: #071409;
+    --bg-card: rgba(11, 27, 14, 0.84);
+    --bg-input: rgba(4, 13, 6, 0.9);
+    --text-secondary: #c4dbc5;
+    --text-muted: #7ea381;
+    --accent: #84cc16;
+    --accent-soft: #bef264;
+    --accent-2: #22d3ee;
+    --rgb-accent: 132, 204, 22;
+    --rgb-surface: 7, 20, 9;
+    --gradient: linear-gradient(135deg, #4d7c0f 0%, #84cc16 50%, #0891b2 100%);
+    --border: rgba(190, 242, 100, 0.16);
+    --border-hover: rgba(34, 211, 238, 0.5);
+}
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
@@ -499,7 +601,13 @@ code { font-family: 'JetBrains Mono', monospace; font-size: 0.86em; color: var(-
 .swatch-orange { background: linear-gradient(135deg, #ea580c, #fdba74); }
 .swatch-pink   { background: linear-gradient(135deg, #db2777, #f9a8d4); }
 .swatch-teal   { background: linear-gradient(135deg, #0d9488, #5eead4); }
-.swatch-slate  { background: linear-gradient(135deg, #475569, #e2e8f0); }
+.swatch-slate       { background: linear-gradient(135deg, #475569, #e2e8f0); }
+.swatch-cyberpunk   { background: linear-gradient(135deg, #facc15 44%, #06b6d4 56%); }
+.swatch-aurora      { background: linear-gradient(135deg, #34d399 44%, #818cf8 56%); }
+.swatch-synthwave   { background: linear-gradient(135deg, #f43f5e 44%, #22d3ee 56%); }
+.swatch-gold        { background: linear-gradient(135deg, #a16207, #fef08a); }
+.swatch-bloodmoon   { background: linear-gradient(135deg, #dc2626 44%, #a855f7 56%); }
+.swatch-hacker-lime { background: linear-gradient(135deg, #84cc16 44%, #22d3ee 56%); }
 
 .mode-picker-grid {
     display: grid;
